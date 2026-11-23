@@ -21,7 +21,7 @@ function CompanyProfileList({ profiles }: { profiles: ProfileWithTags[] }) {
   return (
     <ul className="mt-4 space-y-4">
       {profiles.map((profile) => {
-        const year = new Date(profile.departureDate + "T00:00:00").getFullYear()
+        const year = profile.departureDate.slice(0, 4) || "Date uncertain"
         return (
           <li key={profile.slug}>
             <Link

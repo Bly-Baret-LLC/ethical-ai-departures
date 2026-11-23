@@ -56,6 +56,6 @@ export function allegedCount(profiles: EvidenceFields[]): number {
 }
 
 /** Neutral profile title (brief SITE-06) — valid for voluntary and involuntary exits. */
-export function profileTitle(name: string, company: string, year: number): string {
-  return `${name} — Departure from ${company} (${year})`
+export function profileTitle(name: string, company: string, year: number | null): string {
+  return `${name} — Departure from ${company}${year === null ? "" : ` (${year})`}`
 }

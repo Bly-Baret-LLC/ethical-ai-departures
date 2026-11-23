@@ -9,8 +9,8 @@ import {
 } from "@/lib/evidence"
 
 const tickerRowSchema = z.object({
-  departure_date: z.string(),
-  departure_date_precision: z.enum(["day", "month", "year"]).catch("day"),
+  departure_date: z.string().nullable().transform((date) => date ?? ""),
+  departure_date_precision: z.enum(["day", "month", "year", "unknown"]).catch("day"),
   motive_evidence: z
     .enum(["direct", "reported", "alleged", "contextual"])
     .catch("contextual"),

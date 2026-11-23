@@ -93,7 +93,7 @@ export async function getCompanyBySlug(slug: string): Promise<CompanyDetail | nu
       )
     `)
     .eq("status", "published")
-    .order("departure_date", { ascending: false })
+    .order("departure_date", { ascending: false, nullsFirst: false })
 
   if (error) throw error
 

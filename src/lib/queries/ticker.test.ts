@@ -33,6 +33,13 @@ afterEach(() => {
 })
 
 describe("getTickerStats (canonical evidence-model counts)", () => {
+  it("counts an eligible unknown-date record overall, but not as a recent departure", async () => {
+    queryResponse = { data: [{ departure_date: null, departure_date_precision: "unknown",
+      motive_evidence: "direct", headline_counted: true }], error: null }
+    const stats = await getTickerStats()
+    expect(stats.totalCount).toBe(1)
+    expect(stats.ninetyDayCount).toBe(0)
+  })
   it("counts only direct/reported headline-flagged records in totalCount", async () => {
     queryResponse = {
       data: [

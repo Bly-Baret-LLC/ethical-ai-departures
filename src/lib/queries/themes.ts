@@ -4,7 +4,7 @@ import { isDepartureInWindow, type DatePrecision } from "@/lib/utils/departureDa
 
 interface ThemeProfile {
   company: string
-  departure_date: string
+  departure_date: string | null
   departure_date_precision?: DatePrecision
   status: string
   motive_evidence: MotiveEvidence

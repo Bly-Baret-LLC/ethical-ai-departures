@@ -22,6 +22,14 @@ const validProfileRow = {
   updated_at: "2025-11-20T00:00:00Z",
 }
 
+it("preserves an unknown departure without manufacturing a date", () => {
+  const profile = profileSchema.parse({ ...validProfileRow, departure_date: null,
+    departure_date_precision: "unknown", departure_date_note: "Sources disagree." })
+  expect(profile.departureDate).toBe("")
+  expect(profile.departureDatePrecision).toBe("unknown")
+  expect(profile.departureDateNote).toBe("Sources disagree.")
+})
+
 const validSourceRow = {
   id: "c0000000-0000-4000-8000-000000000001",
   profile_id: "b0000000-0000-4000-8000-000000000001",

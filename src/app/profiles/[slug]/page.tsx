@@ -34,7 +34,7 @@ interface ProfileDetailPageProps {
 
 function seoTitleForProfile(
   profile: { slug: string; name: string; company: string },
-  year: number
+  year: number | null
 ): string {
   if (profileSearchCopy[profile.slug]) return profileSearchCopy[profile.slug].title
 
@@ -75,7 +75,7 @@ export async function generateMetadata({
     return { title: "Profile Not Found" }
   }
 
-  const year = new Date(profile.departureDate + "T00:00:00").getFullYear()
+  const year = profile.departureDate ? Number(profile.departureDate.slice(0, 4)) : null
   const primaryConcern = profile.concernTags[0]?.name ?? "safety concerns"
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ethicalaidepartures.fyi").trim()
@@ -97,7 +97,7 @@ export async function generateMetadata({
   const description =
     profileSearchCopy[profile.slug]?.description ??
     profile.seoDescription ??
-    `${profile.name} departed ${profile.company} in ${year}, ${evidenceClause}. Sourced account with evidence labels, linked statements, and papers.`
+    `${profile.name} departed ${profile.company}${year === null ? "" : ` in ${year}`}, ${evidenceClause}. Sourced account with evidence labels, linked statements, and papers.`
   const canonicalUrl = `${siteUrl}/profiles/${profile.slug}`
 
   return {
@@ -140,7 +140,7 @@ export default async function ProfileDetailPage({
     notFound()
   }
 
-  const year = new Date(profile.departureDate + "T00:00:00").getFullYear()
+  const year = profile.departureDate ? Number(profile.departureDate.slice(0, 4)) : null
   const evidenceViewParam =
     profile.motiveEvidence === "alleged" ? "&evidence=alleged" : ""
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ethicalaidepartures.fyi").trim()
@@ -149,7 +149,7 @@ export default async function ProfileDetailPage({
   const seoDescription =
     profileSearchCopy[profile.slug]?.description ??
     profile.seoDescription ??
-    `${profile.name} departed ${profile.company} in ${year}. Read the sourced, evidence-labeled account.`
+    `${profile.name} departed ${profile.company}${year === null ? "" : ` in ${year}`}. Read the sourced, evidence-labeled account.`
 
   return (
     <main id="main-content" className="mx-auto max-w-3xl px-6 py-16">
@@ -164,7 +164,7 @@ export default async function ProfileDetailPage({
             {profile.role} · <Link
               href={`/companies/${companySlug(profile.company)}`}
               className="underline decoration-border-light underline-offset-4 hover:text-text-primary"
-            >{profile.company}</Link> · {year}
+            >{profile.company}</Link> · {year ?? "Date uncertain"}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-border-light bg-surface-secondary px-2.5 py-0.5 text-xs font-medium text-text-secondary">

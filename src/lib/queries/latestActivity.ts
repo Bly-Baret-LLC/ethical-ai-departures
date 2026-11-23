@@ -21,7 +21,7 @@ export async function getLatestActivity(
     .from("profiles")
     .select("slug, name, company, role, departure_date, departure_date_precision, created_at")
     .eq("status", "published")
-    .order("departure_date", { ascending: false })
+    .order("departure_date", { ascending: false, nullsFirst: false })
     .limit(limit)
 
   if (error) throw error
@@ -31,7 +31,7 @@ export async function getLatestActivity(
     name: row.name,
     company: row.company,
     role: row.role,
-    departureDate: row.departure_date,
+    departureDate: row.departure_date ?? "",
     departureDatePrecision: row.departure_date_precision ?? "day",
     createdAt: row.created_at,
   }))

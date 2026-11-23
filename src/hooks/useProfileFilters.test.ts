@@ -38,6 +38,13 @@ function makeProfile(overrides: Partial<ProfileWithTags> = {}): ProfileWithTags 
 }
 
 describe("parseFiltersFromParams", () => {
+  it("does not offer a made-up year for an unknown departure", () => {
+    const profile = makeProfile({ departureDate: "", departureDatePrecision: "unknown" })
+    expect(extractFilterOptions([profile]).years).toEqual([])
+    const defaults = parseFiltersFromParams(new URLSearchParams())
+    expect(filterProfiles([profile], defaults)).toHaveLength(1)
+    expect(filterProfiles([profile], { ...defaults, year: ["2020"] })).toHaveLength(0)
+  })
   it("parses empty params to defaults", () => {
     const params = new URLSearchParams()
     const filters = parseFiltersFromParams(params)

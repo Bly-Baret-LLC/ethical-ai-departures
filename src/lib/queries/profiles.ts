@@ -14,7 +14,7 @@ export async function getPublishedProfiles() {
       )
     `)
     .eq("status", "published")
-    .order("departure_date", { ascending: false })
+    .order("departure_date", { ascending: false, nullsFirst: false })
 
   if (error) throw error
   return data.map((row) => profileWithTagsSchema.parse(row))

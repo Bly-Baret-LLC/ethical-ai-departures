@@ -42,7 +42,7 @@ export function ProfileCard({
   concernTags,
   motiveEvidence,
 }: ProfileCardProps) {
-  const year = new Date(departureDate + "T00:00:00").getFullYear()
+  const year = departureDate ? departureDate.slice(0, 4) : "Date uncertain"
   const primaryTag = concernTags[0] ?? null
   const roleText = `${role} · ${company} · ${year}`
 

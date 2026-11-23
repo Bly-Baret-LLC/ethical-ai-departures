@@ -1,0 +1,29 @@
+Approved release: Ben Mann, Jack Clark, Sam McCandlish, Tom Brown.
+
+Baseline recovered from live Vercel deployment dpl_GFEjZHw5bxpaar4YPbhEggT5ZQWz.
+All 63 source differences from the prior Git release were checked against Vercel's
+saved SHA-1 manifest (vercel.json has only a normalized final newline). This saves
+already-published functionality in Git; it does not authorize new newsletter or
+navigation behavior. Unfinished source-checkout changes are not in this release.
+
+Clark's previously outstanding inclusion check was resolved with independent
+corroboration: Jim Norton, The Telegraph, October 30, 2026, syndicated by AOL:
+https://www.aol.com/articles/british-creative-writing-graduate-now-111048000.html
+The account connects safety-strategy disagreements and disillusionment with the
+company's direction to his departure. Original podcast audio was not listened to.
+The podcast transcript remains linked, alongside this independent source.
+
+Mann: own safety-priority explanation; date discrepancy remains explicit.
+Brown/McCandlish: independently reported departure connections, no invented dates.
+Existing identities, source history and relevant writings retained.
+
+Rollout: deploy compatible unknown-date readers first, then apply only migration
+20261123000001 and its matching migration-history record in one transaction.
+Production editorial backup is private, outside Git. Do not bulk-push unrelated
+pending migrations. Expected public counts: 61 total, 55 evidence-linked, 6 alleged;
+OpenAI: 27 evidence-linked and 5 alleged.
+
+Final isolated-release QA: 609 tests passed, TypeScript and production build
+passed, lint has no errors (one existing TanStack compiler warning). Final
+migration including the corroborating source passed local rollback/reapply and
+data assertions. Deployment excludes private files and non-runtime repo assets.

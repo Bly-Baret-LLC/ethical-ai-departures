@@ -124,6 +124,7 @@ describe("getPublishedProfiles", () => {
     expect(mockEq).toHaveBeenCalledWith("status", "published")
     expect(mockOrder).toHaveBeenCalledWith("departure_date", {
       ascending: false,
+      nullsFirst: false,
     })
     expect(profiles).toHaveLength(1)
     expect(profiles[0].name).toBe("Elena Rodriguez")

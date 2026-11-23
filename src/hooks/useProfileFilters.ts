@@ -67,7 +67,7 @@ export function extractFilterOptions(profiles: ProfileWithTags[]) {
     companyMap.set(p.company, (companyMap.get(p.company) ?? 0) + 1)
 
     const year = p.departureDate.slice(0, 4)
-    yearMap.set(year, (yearMap.get(year) ?? 0) + 1)
+    if (year) yearMap.set(year, (yearMap.get(year) ?? 0) + 1)
 
     for (const tag of p.concernTags) {
       const existing = concernMap.get(tag.slug)

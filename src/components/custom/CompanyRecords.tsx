@@ -33,7 +33,7 @@ export async function CompanyRecords({ company, currentSlug }: {
                 {profile.name}
               </Link>
               <p className="mt-1 text-sm text-text-secondary">
-                {profile.departureDate.slice(0, 4)} · {EVIDENCE_LABELS[profile.motiveEvidence]}
+                {profile.departureDate.slice(0, 4) || "Date uncertain"} · {EVIDENCE_LABELS[profile.motiveEvidence]}
               </p>
             </li>
           ))}

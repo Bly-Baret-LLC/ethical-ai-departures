@@ -1,0 +1,15 @@
+.env*
+.local-*
+/.claude/
+/.cursor/
+/_bmad/
+/_bmad-output/
+/agents/
+/assets/
+/docs/
+/supabase/
+/tests/
+*.tsbuildinfo
+CLAUDE.md
+README.md
+LICENSE

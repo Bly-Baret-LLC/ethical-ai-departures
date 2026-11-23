@@ -78,6 +78,14 @@ const defaultFilters: FilterState = {
 }
 
 describe("profilesToCsv", () => {
+  it("exports uncertainty without an invented year", () => {
+    const profiles = [{ ...mockProfiles[0], departureDate: "", departureDatePrecision: "unknown" as const,
+      departureDateNote: "Sources disagree between 2020 and 2021." }]
+    const json = JSON.parse(profilesToJson(profiles))
+    expect(json[0].departureDate).toBe("")
+    expect(json[0].departureDatePrecision).toBe("unknown")
+    expect(profilesToCsv(profiles)).toContain("Sources disagree between 2020 and 2021.")
+  })
   it("produces CSV with headers and data rows", () => {
     const csv = profilesToCsv(mockProfiles)
     const lines = csv.split("\n")

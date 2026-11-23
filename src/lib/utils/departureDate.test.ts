@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest"
 import { departureDateIso, formatDepartureDate, isDepartureInWindow } from "./departureDate"
 
 describe("departure date precision", () => {
+  it("keeps unknown dates out of labels, exports and recent windows", () => {
+    expect(formatDepartureDate(null, "unknown")).toBe("Date uncertain")
+    expect(formatDepartureDate("", "unknown")).toBe("Date uncertain")
+    expect(departureDateIso(null, "unknown")).toBe("")
+    expect(departureDateIso("2020-01-01", "unknown")).toBe("")
+    expect(isDepartureInWindow(null, "unknown", "2020-01-01", "2026-11-23")).toBe(false)
+  })
   it("omits anchor months and days from dates and labels", () => {
     expect(departureDateIso("2026-01-01", "year")).toBe("2026")
     expect(departureDateIso("2026-09-01", "month")).toBe("2026-09")
