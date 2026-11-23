@@ -12,9 +12,14 @@ import { allegedCount, headlineCount } from "@/lib/evidence"
 // Revalidate at the shorter ticker interval (profiles use 300s but ticker uses 60s)
 export const revalidate = 60
 
+const homeTitle = "Who left AI companies over safety or ethics concerns?"
+const homeDescription = "Explore resignations and other departures from OpenAI, Google DeepMind, Anthropic and more, with public accounts and reporting on safety and ethical concerns."
+
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ethicalaidepartures.fyi").trim()
 
 export const metadata: Metadata = {
+  title: { absolute: homeTitle },
+  description: homeDescription,
   alternates: {
     canonical: siteUrl,
     types: {
@@ -22,6 +27,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
+    title: homeTitle,
+    description: homeDescription,
     url: siteUrl,
     type: "website",
     siteName: "Ethical AI Departures",
@@ -33,6 +40,8 @@ export const metadata: Metadata = {
     }],
   },
   twitter: {
+    title: homeTitle,
+    description: homeDescription,
     card: "summary_large_image",
     images: [`${siteUrl}/api/og?v=home-2`],
   },
@@ -43,8 +52,7 @@ const websiteJsonLd = {
   "@type": "WebSite",
   name: "Ethical AI Departures",
   url: siteUrl,
-  description:
-    "Documenting departures linked to AI safety, ethics, governance, and accountability, labeled by evidence type. An open record for journalists, researchers, and the public.",
+  description: homeDescription,
 }
 
 export default async function HomePage() {

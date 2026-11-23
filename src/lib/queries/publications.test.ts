@@ -128,11 +128,22 @@ describe("getPublicationsWithProfiles", () => {
 })
 
 describe("getPublicationsByPredictionId", () => {
+  it("omits inaccessible related records without hiding valid publications", async () => {
+    junctionResponse = { data: [
+      { publications: null },
+      { publications: { ...mockPublicationWithProfile, profiles: null } },
+      { publications: mockPublicationWithProfile },
+    ], error: null }
+    const pubs = await getPublicationsByPredictionId("f0000000-0000-4000-8000-000000000001")
+    expect(pubs).toHaveLength(1)
+    expect(pubs[0].profileName).toBe("Dario Amodei")
+  })
+
   it("queries publication_predictions junction table", async () => {
     const pubs = await getPublicationsByPredictionId("f0000000-0000-4000-8000-000000000001")
 
     expect(mockFrom).toHaveBeenCalledWith("publication_predictions")
-    expect(mockSelect).toHaveBeenCalledWith("publications(*, profiles(name, slug, profile_concern_tags(concern_tags(slug))))")
+    expect(mockSelect).toHaveBeenCalledWith("publications!inner(*, profiles!inner(name, slug, profile_concern_tags(concern_tags(slug))))")
     expect(mockEq).toHaveBeenCalledWith("prediction_id", "f0000000-0000-4000-8000-000000000001")
     expect(pubs).toHaveLength(1)
     expect(pubs[0].title).toBe("Concrete Problems in AI Safety")

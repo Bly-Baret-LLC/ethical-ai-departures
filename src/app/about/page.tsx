@@ -1,11 +1,13 @@
+import { socialMetadata, searchTitle } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import { ContactButton } from "@/components/custom/ContactButton"
 
 export const revalidate = 86400 // 24-hour ISR
 
 export const metadata: Metadata = {
-  title: "About — Why We Track AI Safety Departures",
+  title: searchTitle("About — Why We Track AI Safety Departures"),
   description: "How and why we track researchers and executives who quit or were fired from AI companies over safety and ethics concerns. Methodology and editorial standards.",
+  ...socialMetadata('About — Why We Track AI Safety Departures', 'How and why we track researchers and executives who quit or were fired from AI companies over safety and ethics concerns. Methodology and editorial standards.', "/about"),
 }
 
 export default function AboutPage() {
@@ -61,8 +63,8 @@ export default function AboutPage() {
           establishes the connection), <strong>Alleged</strong> (the individual
           or a legal complaint alleges the link, and the claim may be disputed
           or unresolved). Only Direct and Reported records appear in the primary
-          tally and default directory. Alleged records are shown in a separate
-          view. We do not include someone
+          tally. The directory shows both evidence-linked records and unresolved
+          allegations, with filters for each category. We do not include someone
           based only on their role, the timing of an exit, association with
           another person, or a later employer.
         </p>

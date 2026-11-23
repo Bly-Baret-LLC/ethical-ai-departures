@@ -1,11 +1,13 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import { getCorrections, type Correction } from "@/lib/queries/corrections"
 
 export const revalidate = 3600 // 1-hour ISR
 
 export const metadata: Metadata = {
-  title: "Corrections Log · Ethical AI Departures",
+  title: "Corrections Log",
   description: "Public log of corrections made to Ethical AI Departures profiles.",
+  ...socialMetadata("Corrections Log", "Public log of corrections made to Ethical AI Departures profiles.", "/corrections"),
 }
 
 const severityLabel: Record<string, string> = {

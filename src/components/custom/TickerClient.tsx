@@ -63,7 +63,7 @@ export function TickerClient({
                   Backed by firsthand statements or independent reporting.
                   {allegedCount > 0 && (
                     <span className="font-normal text-text-secondary">
-                      {` ${allegedCount} disputed case${allegedCount === 1 ? "" : "s"} listed separately.`}
+                      {` ${allegedCount} disputed case${allegedCount === 1 ? "" : "s"} excluded from this count.`}
                     </span>
                   )}
                 </p>

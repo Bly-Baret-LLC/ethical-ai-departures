@@ -32,6 +32,7 @@ export function ProfileBrowser({ profiles }: ProfileBrowserProps) {
 
   const evidenceCounts = useMemo(
     () => ({
+      all: profiles.filter((profile) => matchesEvidenceView(profile, "all")).length,
       evidence: profiles.filter((profile) =>
         matchesEvidenceView(profile, "evidence")
       ).length,
@@ -65,6 +66,12 @@ export function ProfileBrowser({ profiles }: ProfileBrowserProps) {
     countLabel: string
     description?: string
   }> = [
+    {
+      value: "all",
+      label: "All records",
+      countLabel: "total",
+      description: "Explore who quit, who was dismissed, and what the sources say. Unresolved claims are labeled separately.",
+    },
     {
       value: "evidence",
       label: "Evidence-linked",
@@ -101,9 +108,9 @@ export function ProfileBrowser({ profiles }: ProfileBrowserProps) {
           </div>
         </div>
 
-        <div className="mt-4 flex justify-between gap-2 sm:gap-4" style={{ alignItems: "last baseline" }}>
+        <div className="mt-4 flex flex-wrap justify-between gap-2 sm:gap-4" style={{ alignItems: "last baseline" }}>
         <div
-          className="flex min-w-0 gap-2"
+          className="flex min-w-0 flex-wrap gap-2"
           style={{ alignItems: "last baseline" }}
           aria-label="Choose an evidence category"
         >
@@ -165,7 +172,7 @@ export function ProfileBrowser({ profiles }: ProfileBrowserProps) {
         <div className="mb-4 flex items-baseline justify-between gap-4">
           <p className="min-w-0 text-sm text-text-secondary">
             {hasActiveFilters || hasSearch
-              ? `Showing ${filtered.length} of ${evidenceViewProfiles.length} records in this category`
+              ? `Showing ${filtered.length} of ${evidenceViewProfiles.length} records${filters.evidence === "all" ? "" : " in this category"}`
               : `${evidenceViewProfiles.length} ${selectedEvidenceView.countLabel} record${evidenceViewProfiles.length !== 1 ? "s" : ""}`}
           </p>
           <Link

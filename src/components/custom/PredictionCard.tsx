@@ -35,7 +35,7 @@ export function PredictionCard({ prediction }: PredictionCardProps) {
           </span>
         )}
         <h3 className="font-medium text-text-primary leading-snug">
-          {prediction.title}
+          <Link href={`/publications/${prediction.id}`} className="hover:underline underline-offset-4">{prediction.title}</Link>
         </h3>
       </div>
 

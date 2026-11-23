@@ -1,11 +1,13 @@
+import { socialMetadata, searchTitle } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import { OrganizationEventCard } from "@/components/custom/OrganizationEventCard"
 import { organizationEvents } from "@/data/organization-events"
 
 export const metadata: Metadata = {
-  title: "AI Safety Team Dissolutions and Organizational Events",
+  title: searchTitle("AI Safety Team Dissolutions and Organizational Events"),
   description:
     "A sourced record of dissolutions, reorganizations, and integrations affecting AI safety, ethics, governance, and responsible-innovation teams.",
+  ...socialMetadata('AI Safety Team Dissolutions and Organizational Events', 'A sourced record of dissolutions, reorganizations, and integrations affecting AI safety, ethics, governance, and responsible-innovation teams.', "/organizational-events"),
 }
 
 export default function OrganizationalEventsPage() {

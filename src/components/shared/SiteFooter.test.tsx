@@ -7,6 +7,7 @@ afterEach(cleanup)
 describe("SiteFooter", () => {
   it("keeps the evidence-standard update in the public footer", () => {
     render(<SiteFooter />)
+    expect(screen.getByRole("link", { name: "Editorial standards" })).toHaveAttribute("href", "/editorial-standards")
 
     expect(
       screen.getByText(

@@ -38,13 +38,16 @@ export async function getPublicationsByPredictionId(
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("publication_predictions")
-    .select("publications(*, profiles(name, slug, profile_concern_tags(concern_tags(slug))))")
+    .select("publications!inner(*, profiles!inner(name, slug, profile_concern_tags(concern_tags(slug))))")
     .eq("prediction_id", predictionId)
 
   if (error) throw error
-  return (data ?? []).map((row) => {
-    const pub = (row as Record<string, unknown>).publications
-    return publicationWithProfileSchema.parse(pub)
+  return (data ?? []).flatMap((row) => {
+    const pub = (row as { publications: { profiles?: unknown } | null }).publications
+    // RLS can hide a related publication or its archived author. Keep these
+    // records out of the public view instead of failing the entire detail page.
+    if (!pub?.profiles) return []
+    return [publicationWithProfileSchema.parse(pub)]
   })
 }
 

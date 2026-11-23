@@ -7,6 +7,8 @@ import type { ProfileWithTags } from "@/lib/schemas/profile"
 const mockPush = vi.fn()
 const mockSearchParams = new URLSearchParams()
 
+vi.mock("@/lib/actions/subscribe", () => ({ subscribeEmail: vi.fn() }))
+
 vi.mock("next/navigation", () => ({
   useSearchParams: () => mockSearchParams,
   useRouter: () => ({ push: mockPush }),
@@ -102,18 +104,18 @@ describe("ProfileBrowser", () => {
   it("shows total profile count", () => {
     render(<ProfileBrowser profiles={testProfiles} />)
 
-    expect(screen.getByText("3 evidence-linked records")).toBeInTheDocument()
+    expect(screen.getByText("3 total records")).toBeInTheDocument()
   })
 
   it("places the muted methodology link in the record-count row", () => {
     render(<ProfileBrowser profiles={testProfiles} />)
     const link = screen.getByRole("link", { name: /About the evidence/ })
-    expect(link.parentElement).toBe(screen.getByText("3 evidence-linked records").parentElement)
+    expect(link.parentElement).toBe(screen.getByText("3 total records").parentElement)
     expect(link).toHaveClass("text-right", "text-text-secondary")
     expect(link).not.toHaveClass("text-accent-info")
   })
 
-  it("defaults to evidence-linked records and does not expose archived context", () => {
+  it("defaults to all records and does not expose context-only records", () => {
     const contextual = makeProfile({
       slug: "context-person",
       name: "Context Person",
@@ -125,9 +127,22 @@ describe("ProfileBrowser", () => {
 
     expect(screen.queryByText("Context Person")).not.toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Evidence-linked (3)" })
+      screen.getByRole("button", { name: "All records (3)" })
     ).toHaveAttribute("aria-pressed", "true")
     expect(screen.queryByRole("button", { name: /Context only/ })).not.toBeInTheDocument()
+  })
+
+  it("finds an unresolved record without first selecting its category", () => {
+    const alleged = makeProfile({ name: "Ryan", slug: "ryan", motiveEvidence: "alleged", headlineCounted: false })
+    mockSearchParams.set("q", "Ryan")
+    render(<ProfileBrowser profiles={[...testProfiles, alleged]} />)
+    expect(screen.getByText("Ryan")).toBeInTheDocument()
+    expect(screen.queryByText("Alice")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Evidence-linked (3)" }))
+    expect(mockPush).toHaveBeenCalledWith("/profiles?q=Ryan&evidence=evidence", { scroll: false })
+    fireEvent.click(screen.getByRole("button", { name: "Unresolved allegations (1)" }))
+    expect(mockPush).toHaveBeenCalledWith("/profiles?q=Ryan&evidence=alleged", { scroll: false })
+    mockSearchParams.delete("q")
   })
 
   it("renders filter panel with company options", () => {

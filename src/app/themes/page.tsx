@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getThemeData, type ThemeData } from "@/lib/queries/themes"
@@ -6,9 +7,10 @@ import { concernHref } from "@/data/concern-guides"
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: "Theme Map · Ethical AI Departures",
+  title: "Theme Map",
   description:
     "A visual map of the most common concerns cited by researchers departing AI companies.",
+  ...socialMetadata("Theme Map", "A visual map of the most common concerns cited by researchers departing AI companies.", "/themes"),
 }
 
 const trendIndicator: Record<string, string> = {

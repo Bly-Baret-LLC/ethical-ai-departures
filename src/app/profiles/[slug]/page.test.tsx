@@ -1,3 +1,4 @@
+import { searchTitle } from "@/lib/social-metadata"
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import { render, screen, cleanup } from "@testing-library/react"
 
@@ -42,6 +43,8 @@ vi.mock("next/navigation", () => ({
   },
 }))
 
+vi.mock("@/components/custom/CompanyRecords", () => ({ CompanyRecords: () => null }))
+
 vi.mock("@/components/custom/Avatar", () => ({
   Avatar: ({ name }: { name: string }) => (
     <div data-testid="avatar">{name}</div>
@@ -84,7 +87,7 @@ describe("ProfileDetailPage", () => {
       screen.getByRole("heading", { name: "Elena Rodriguez" })
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Safety Lead · OpenAI · 2025/)
+      screen.getByText((_, element) => element?.tagName === "P" && element.textContent === "Safety Lead · OpenAI · 2025")
     ).toBeInTheDocument()
   })
 
@@ -245,8 +248,8 @@ describe("generateMetadata", () => {
   it("returns profile metadata", async () => {
     const metadata = await generateMetadata({ params })
 
-    expect(metadata.title).toContain("Elena Rodriguez")
-    expect(metadata.title).toContain("OpenAI")
+    expect(metadata.title).toEqual({ absolute: expect.stringContaining("Elena Rodriguez") })
+    expect(metadata.title).toEqual({ absolute: expect.stringContaining("OpenAI") })
     expect(metadata.description).toContain("Elena Rodriguez")
     expect(metadata.description).toContain("2025")
     expect(metadata.alternates?.canonical).toContain("/profiles/elena-rodriguez")
@@ -298,9 +301,7 @@ describe("generateMetadata", () => {
       params: Promise.resolve({ slug: "bilal-chughtai" }),
     })
 
-    expect(metadata.title).toBe(
-      "Bilal Chughtai resigns from Google DeepMind over AI safety concerns"
-    )
+    expect(metadata.title).toEqual({ absolute: "Bilal Chughtai resigns from Google DeepMind over AI safety concerns" })
     expect(metadata.alternates?.canonical).toContain(
       "/profiles/bilal-chughtai"
     )
@@ -345,8 +346,22 @@ describe("generateMetadata", () => {
       params: Promise.resolve({ slug }),
     })
 
-    expect(metadata.title).toBe(title)
+    expect(metadata.title).toEqual(searchTitle(title))
     expect(metadata.alternates?.canonical).toContain(`/profiles/${slug}`)
+  })
+
+  it.each([
+    ["ryan-beiermeister", "Ryan Beiermeister: OpenAI firing", "company’s denial"],
+    ["devin-kim", "Devin Kim: xAI firing and Grok safety allegations", "claim remains unresolved"],
+    ["joe-benton", "Joe Benton leaves Anthropic over AI safety concerns", "independent scrutiny"],
+    ["carroll-wainwright", "Carroll Wainwright: OpenAI departure and Right to Warn", "free to raise safety concerns"],
+  ])("uses qualified search copy consistently for %s", async (slug, title, qualifier) => {
+    mockGetProfileBySlug.mockResolvedValue({ ...mockProfile, slug, seoDescription: "Older copy" })
+    const metadata = await generateMetadata({ params: Promise.resolve({ slug }) })
+    expect(metadata.title).toEqual(searchTitle(title))
+    expect(metadata.description).toContain(qualifier)
+    expect(metadata.openGraph).toMatchObject({ title, description: metadata.description })
+    expect(metadata.twitter).toMatchObject({ title, description: metadata.description })
   })
 
   it("returns not found metadata when profile missing", async () => {

@@ -89,6 +89,16 @@ describe("PredictionDetailPage", () => {
     expect(screen.queryByTestId("vote-bar")).not.toBeInTheDocument()
     expect(mockGetVoteCounts).not.toHaveBeenCalled()
   })
+  it("keeps the heading and source visible when related publications fail", async () => {
+    mockGetPredictionById.mockResolvedValue(mockPrediction)
+    mockGetVoteCounts.mockResolvedValue({ agree: 0, disagree: 0, total: 0 })
+    mockGetPublicationsByPredictionId.mockRejectedValue(new Error("Related data unavailable"))
+    render(await PredictionDetailPage({ params: Promise.resolve({ id: "p1" }) }))
+    expect(screen.getByRole("heading", { level: 1, name: mockPrediction.title })).toBeInTheDocument()
+    expect(screen.getByText(mockPrediction.sourceQuote)).toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent("Related publications are temporarily unavailable")
+  })
+
   it("renders prediction title", async () => {
     mockGetPredictionById.mockResolvedValue(mockPrediction)
     mockGetVoteCounts.mockResolvedValue({ agree: 5, disagree: 3, total: 8 })

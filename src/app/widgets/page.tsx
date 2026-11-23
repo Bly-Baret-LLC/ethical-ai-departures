@@ -1,8 +1,10 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Embeddable Widgets · Ethical AI Departures",
+  title: "Embeddable Widgets",
   description: "Embed Ethical AI Departures widgets on your website.",
+  ...socialMetadata("Embeddable Widgets", "Embed Ethical AI Departures widgets on your website.", "/widgets"),
 }
 
 export default function WidgetsPage() {

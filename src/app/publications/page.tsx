@@ -1,5 +1,8 @@
+import { socialMetadata, searchTitle } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import { Suspense } from "react"
+import Link from "next/link"
+import { RECORD_KIND_LABELS } from "@/lib/forecasts"
 import {
   getPublicationsWithProfiles,
   getPublicationCountsByConcern,
@@ -15,7 +18,7 @@ export const revalidate = 300
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ethicalaidepartures.fyi").trim()
 
 export const metadata: Metadata = {
-  title: "AI Safety Writings, Forecasts & Warnings",
+  title: searchTitle("AI Safety Writings, Forecasts & Warnings"),
   description: "Papers, essays, reports, forecasts, and public warnings from people in the Ethical AI Departures record.",
   alternates: {
     canonical: `${siteUrl}/publications`,
@@ -23,6 +26,7 @@ export const metadata: Metadata = {
       "application/rss+xml": `${siteUrl}/publications/feed.xml`,
     },
   },
+  ...socialMetadata("AI Safety Writings, Forecasts & Warnings", "Papers, essays, reports, forecasts, and public warnings from people in the Ethical AI Departures record.", "/publications"),
 }
 
 export default async function ThemesAndWritingsPage() {
@@ -62,6 +66,27 @@ export default async function ThemesAndWritingsPage() {
           spotlight={<PredictionSpotlight predictions={predictions} />}
         />
       </Suspense>
+
+      {predictions.length > 0 && (
+        <details className="mt-10 border-t border-border-light pt-5">
+          <summary className="cursor-pointer font-serif text-lg font-semibold text-text-primary">
+            Browse all forecasts &amp; warnings
+          </summary>
+          <ul className="mt-4 divide-y divide-border-light">
+            {predictions.map((prediction) => (
+              <li key={prediction.id} className="py-3">
+                <Link href={`/publications/${prediction.id}`} className="text-sm font-medium text-text-primary underline decoration-border-light underline-offset-4 hover:decoration-current">
+                  {prediction.title}
+                </Link>
+                <p className="mt-1 text-xs text-text-secondary">
+                  {prediction.profileName} · {RECORD_KIND_LABELS[prediction.recordKind]}
+                  {prediction.underReview ? " · Under review" : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </main>
   )
 }

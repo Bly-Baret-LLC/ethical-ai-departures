@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup, within } from "@testing-library/react"
 
 const mockGetCorrections = vi.fn()
 
@@ -51,7 +51,10 @@ describe("CorrectionsPage", () => {
     const jsx = await CorrectionsPage()
     render(jsx)
     expect(screen.getByText("Fixed incorrect departure date")).toBeInTheDocument()
-    expect(screen.getAllByText("Minor")).toHaveLength(4)
+    const correction = screen.getByText("Fixed incorrect departure date").closest("li")
+    expect(correction).not.toBeNull()
+    expect(within(correction!).getByText("Minor")).toBeInTheDocument()
+    expect(within(correction!).getByText("2025-12-01")).toBeInTheDocument()
     expect(screen.getByText(/Corrected the summary of Suchir Balaji/)).toBeInTheDocument()
   })
 

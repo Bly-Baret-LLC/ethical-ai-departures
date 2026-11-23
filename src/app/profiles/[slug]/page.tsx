@@ -1,7 +1,11 @@
+import { CompanyRecords } from "@/components/custom/CompanyRecords"
+import { companySlug } from "@/lib/queries/companies"
+import { searchTitle } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { getProfileBySlug } from "@/lib/queries/profiles"
+import { profileSearchCopy } from "@/data/profile-search-copy"
 import { concernHref } from "@/data/concern-guides"
 import {
   profileTitle,
@@ -32,6 +36,8 @@ function seoTitleForProfile(
   profile: { slug: string; name: string; company: string },
   year: number
 ): string {
+  if (profileSearchCopy[profile.slug]) return profileSearchCopy[profile.slug].title
+
   if (profile.slug === "jacob-coxon") {
     return "Jacob Coxon resigns from Anthropic over AI safety concerns"
   }
@@ -66,7 +72,7 @@ export async function generateMetadata({
   const profile = await getProfileBySlug(slug)
 
   if (!profile) {
-    return { title: "Profile Not Found · Ethical AI Departures" }
+    return { title: "Profile Not Found" }
   }
 
   const year = new Date(profile.departureDate + "T00:00:00").getFullYear()
@@ -89,18 +95,20 @@ export async function generateMetadata({
 
   const title = seoTitleForProfile(profile, year)
   const description =
+    profileSearchCopy[profile.slug]?.description ??
     profile.seoDescription ??
     `${profile.name} departed ${profile.company} in ${year}, ${evidenceClause}. Sourced account with evidence labels, linked statements, and papers.`
   const canonicalUrl = `${siteUrl}/profiles/${profile.slug}`
 
   return {
-    title: profile.slug === "jacob-coxon" ? { absolute: title } : title,
+    title: searchTitle(title),
     description,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
       type: "article",
+      siteName: "Ethical AI Departures",
       title,
       description,
       url: canonicalUrl,
@@ -109,6 +117,8 @@ export async function generateMetadata({
       images: [`${siteUrl}/api/og?${ogParams}`],
     },
     twitter: {
+      title,
+      description,
       card: "summary_large_image",
       images: [`${siteUrl}/api/og?${ogParams}`],
     },
@@ -137,6 +147,7 @@ export default async function ProfileDetailPage({
   const canonicalUrl = `${siteUrl}/profiles/${profile.slug}`
   const seoTitle = seoTitleForProfile(profile, year)
   const seoDescription =
+    profileSearchCopy[profile.slug]?.description ??
     profile.seoDescription ??
     `${profile.name} departed ${profile.company} in ${year}. Read the sourced, evidence-labeled account.`
 
@@ -150,7 +161,10 @@ export default async function ProfileDetailPage({
             {profile.name}
           </h1>
           <p className="mt-1 break-words text-lg text-text-secondary">
-            {profile.role} · {profile.company} · {year}
+            {profile.role} · <Link
+              href={`/companies/${companySlug(profile.company)}`}
+              className="underline decoration-border-light underline-offset-4 hover:text-text-primary"
+            >{profile.company}</Link> · {year}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-border-light bg-surface-secondary px-2.5 py-0.5 text-xs font-medium text-text-secondary">
@@ -402,6 +416,8 @@ export default async function ProfileDetailPage({
           </ul>
         </section>
       )}
+
+      <CompanyRecords company={profile.company} currentSlug={profile.slug} />
 
       {/* Share */}
       <div className="mt-8">

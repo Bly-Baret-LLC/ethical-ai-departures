@@ -48,7 +48,7 @@ describe("parseFiltersFromParams", () => {
       concern: [],
       sort: "added",
       view: "card",
-      evidence: "evidence",
+      evidence: "all",
       q: "",
     })
   })
@@ -92,10 +92,10 @@ describe("parseFiltersFromParams", () => {
     expect(filters.view).toBe("card")
   })
 
-  it("defaults to the evidence-linked view", () => {
+  it("defaults to all records", () => {
     const filters = parseFiltersFromParams(new URLSearchParams())
 
-    expect(filters.evidence).toBe("evidence")
+    expect(filters.evidence).toBe("all")
   })
 
   it("parses supported evidence views and rejects unknown values", () => {
@@ -104,10 +104,10 @@ describe("parseFiltersFromParams", () => {
     ).toBe("alleged")
     expect(
       parseFiltersFromParams(new URLSearchParams("evidence=contextual")).evidence
-    ).toBe("evidence")
+    ).toBe("all")
     expect(
       parseFiltersFromParams(new URLSearchParams("evidence=unknown")).evidence
-    ).toBe("evidence")
+    ).toBe("all")
   })
 })
 

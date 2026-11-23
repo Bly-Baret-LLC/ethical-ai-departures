@@ -71,7 +71,7 @@ describe("TickerClient", () => {
       screen.getByText(/Backed by firsthand statements or independent reporting/)
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/1 disputed case listed separately/)
+      screen.getByText(/1 disputed case excluded from this count/)
     ).toBeInTheDocument()
     expect(screen.queryByText(/September 2026 update/)).not.toBeInTheDocument()
     expect(screen.queryByRole("link", { name: /What changed/ })).not.toBeInTheDocument()

@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getProposals, type Proposal } from "@/lib/queries/proposals"
@@ -5,9 +6,10 @@ import { getProposals, type Proposal } from "@/lib/queries/proposals"
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: "Policy Proposals · Ethical AI Departures",
+  title: "Policy Proposals",
   description:
     "Specific policy proposals from departing AI researchers, tagged by type and applicability.",
+  ...socialMetadata("Policy Proposals", "Specific policy proposals from departing AI researchers, tagged by type and applicability.", "/proposals"),
 }
 
 export default async function ProposalsPage({

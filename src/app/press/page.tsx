@@ -1,11 +1,13 @@
+import { socialMetadata, searchTitle } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import { ContactButton } from "@/components/custom/ContactButton"
 
 export const revalidate = 86400 // 24-hour ISR
 
 export const metadata: Metadata = {
-  title: "Press & Media Kit — For Journalists Covering AI Safety",
+  title: searchTitle("Press & Media Kit — For Journalists Covering AI Safety"),
   description: "Press resources, citation guidelines, and media kit for journalists covering AI safety departures and researcher whistleblowers.",
+  ...socialMetadata('Press & Media Kit — For Journalists Covering AI Safety', 'Press resources, citation guidelines, and media kit for journalists covering AI safety departures and researcher whistleblowers.', "/press"),
 }
 
 export default function PressPage() {

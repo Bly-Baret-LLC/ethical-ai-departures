@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
+import { renderToStaticMarkup } from "react-dom/server"
 import { render, screen, cleanup } from "@testing-library/react"
 
 const mockGetPublicationsWithProfiles = vi.fn()
@@ -48,6 +49,18 @@ afterEach(() => {
 })
 
 describe("ThemesAndWritingsPage", () => {
+  it("renders crawlable detail links outside the client tabs, preserving labels", async () => {
+    mockGetPredictions.mockResolvedValue([
+      { id: "forecast-1", title: "A forecast", profileName: "Alice", recordKind: "prediction", underReview: false },
+      { id: "warning-1", title: "A warning", profileName: "Bob", recordKind: "warning", underReview: true },
+    ])
+    const html = renderToStaticMarkup(await ThemesAndWritingsPage())
+    expect(html).toContain('href="/publications/forecast-1"')
+    expect(html).toContain('href="/publications/warning-1"')
+    expect(html).toContain("Bob · Warning · Under review")
+    expect(html).toContain("<details")
+  })
+
   it("renders heading", async () => {
     const jsx = await ThemesAndWritingsPage()
     render(jsx)

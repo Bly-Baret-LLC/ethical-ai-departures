@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -52,29 +53,29 @@ export async function generateMetadata({
   const company = await getCompanyBySlug(slug)
 
   if (!company) {
-    return { title: "Company Not Found · Ethical AI Departures" }
+    return { title: "Company Not Found" }
   }
 
   const evidenceLinkedCount = company.profiles.filter(isHeadlineCounted).length
   const eventCount = getOrganizationEventsByCompanySlug(slug).length
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ethicalaidepartures.fyi").trim()
   const canonicalUrl = `${siteUrl}/companies/${slug}`
-  const title = company.profiles.length === 0 && eventCount > 0
+  const title = slug === "openai"
+    ? "OpenAI departures: who left and why"
+    : company.profiles.length === 0 && eventCount > 0
     ? `${company.company} — Organizational Events`
-    : `${company.company} — ${evidenceLinkedCount} Evidence-Linked AI Departure${evidenceLinkedCount === 1 ? "" : "s"}`
-  const description = `Sourced records involving ${company.company}: ${evidenceLinkedCount} evidence-linked departure${evidenceLinkedCount === 1 ? "" : "s"}${eventCount > 0 ? ` and ${eventCount} documented organizational event${eventCount === 1 ? "" : "s"}` : ""}.`
+    : `${company.company}: AI departures`
+  const description = slug === "openai"
+    ? "Explore OpenAI departures through public accounts and reporting, with linked sources, safety-team changes and separately labeled unresolved claims."
+    : `Sourced records involving ${company.company}: ${evidenceLinkedCount} evidence-linked departure${evidenceLinkedCount === 1 ? "" : "s"}${eventCount > 0 ? ` and ${eventCount} documented organizational event${eventCount === 1 ? "" : "s"}` : ""}.`
 
   return {
-    title,
+    title: slug === "openai" ? { absolute: title } : title,
     description,
     alternates: {
       canonical: canonicalUrl,
     },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-    },
+    ...socialMetadata(title, description, canonicalUrl),
   }
 }
 
@@ -96,21 +97,22 @@ export default async function CompanyDetailPage({
   const companyContext = getCompanyContext(slug)
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <main id="main-content" className="mx-auto max-w-3xl px-6 py-16">
       {/* Header */}
       <h1 className="font-serif text-3xl font-semibold text-text-primary">
-        {company.company}
+        {slug === "openai" ? "OpenAI departures: who left and why" : company.company}
       </h1>
       <p className="mt-2 text-lg text-text-secondary">
-        {evidenceLinkedProfiles.length} evidence-linked departure
+        {evidenceLinkedProfiles.length} {slug === "openai" ? "departure" : "evidence-linked departure"}
         {evidenceLinkedProfiles.length === 1 ? "" : "s"}
+        {slug === "openai" && " linked to safety or ethics concerns"}
         {(allegedProfiles.length > 0 || organizationEvents.length > 0) && (
           <span className="text-base">
             {allegedProfiles.length > 0
-              ? ` · ${allegedProfiles.length} unresolved`
+              ? ` · ${allegedProfiles.length} unresolved${slug === "openai" ? " claims" : ""}`
               : ""}
             {organizationEvents.length > 0
-              ? ` · ${organizationEvents.length} organizational event${organizationEvents.length === 1 ? "" : "s"}`
+              ? ` · ${organizationEvents.length} ${slug === "openai" ? "team change" : "organizational event"}${organizationEvents.length === 1 ? "" : "s"}`
               : ""}
           </span>
         )}
@@ -121,6 +123,14 @@ export default async function CompanyDetailPage({
         <p className="mt-6 text-base leading-relaxed text-text-secondary">
           {getCompanyOverview(slug)}
         </p>
+      )}
+
+      {slug === "openai" && (
+        <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-accent-info">
+          {evidenceLinkedProfiles.length > 0 && <Link href="#departures" className="hover:underline">Departures ↓</Link>}
+          {organizationEvents.length > 0 && <Link href="#team-changes" className="hover:underline">Team changes ↓</Link>}
+          {allegedProfiles.length > 0 && <Link href="#unresolved" className="hover:underline">Unresolved claims ↓</Link>}
+        </nav>
       )}
 
       {companyContext && (
@@ -154,7 +164,7 @@ export default async function CompanyDetailPage({
       {company.concernBreakdown.length > 0 && (
         <section className="mt-8">
           <h2 className="font-serif text-xl font-semibold text-text-primary">
-            Evidence-Linked Concern Breakdown
+            {slug === "openai" ? "Concerns linked to these departures" : "Evidence-Linked Concern Breakdown"}
           </h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {company.concernBreakdown.map((concern) => (
@@ -172,22 +182,29 @@ export default async function CompanyDetailPage({
 
       {/* Evidence-linked timeline */}
       {evidenceLinkedProfiles.length > 0 && (
-        <section className="mt-10">
+        <section id="departures" className="mt-10 scroll-mt-24">
           <h2 className="font-serif text-xl font-semibold text-text-primary">
-            Evidence-Linked Departures
+            {slug === "openai" ? "Who left OpenAI" : "Evidence-Linked Departures"}
           </h2>
+          {slug === "openai" && (
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              These connections come from the person&apos;s own statements or reporting.
+              The label on each record shows which. They did not all leave for the same reason.
+            </p>
+          )}
           <CompanyProfileList profiles={evidenceLinkedProfiles} />
         </section>
       )}
 
       {organizationEvents.length > 0 && (
-        <section className="mt-10">
+        <section id="team-changes" className="mt-10 scroll-mt-24">
           <h2 className="font-serif text-xl font-semibold text-text-primary">
-            Organizational Events
+            {slug === "openai" ? "Changes to OpenAI teams" : "Organizational Events"}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-            Team-level changes are documented separately and never establish an
-            individual&apos;s motive or enter the departure count.
+            {slug === "openai"
+              ? "Changes to a team do not, on their own, explain why any individual left. They are not counted as individual departures."
+              : "Team-level changes are documented separately and never establish an individual's motive or enter the departure count."}
           </p>
           <div className="mt-4 space-y-4">
             {organizationEvents.map((event) => (
@@ -198,12 +215,14 @@ export default async function CompanyDetailPage({
       )}
 
       {allegedProfiles.length > 0 && (
-        <section className="mt-10">
+        <section id="unresolved" className="mt-10 scroll-mt-24">
           <h2 className="font-serif text-xl font-semibold text-text-primary">
-            Unresolved Allegations
+            {slug === "openai" ? "Disputed or unresolved claims" : "Unresolved Allegations"}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-            These claims are disputed or unresolved and are excluded from the primary tally.
+            {slug === "openai"
+              ? "The connection between these departures and safety or ethical concerns is disputed or unresolved. These records are not included in the departure count above."
+              : "These claims are disputed or unresolved and are excluded from the primary tally."}
           </p>
           <CompanyProfileList profiles={allegedProfiles} />
         </section>

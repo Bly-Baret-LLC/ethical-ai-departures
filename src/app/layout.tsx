@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   title: {
     default: "Ethical AI Departures — Documented AI Safety & Ethics Departures",
-    template: "%s · Ethical AI Departures",
+    template: "%s | Ethical AI Departures",
   },
   description:
     "Documented departures linked to AI safety, ethics, governance, and accountability through explicit statements or independent reporting.",

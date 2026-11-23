@@ -6,7 +6,7 @@ import type { ProfileWithTags } from "@/lib/schemas/profile"
 import { isHeadlineCounted } from "@/lib/evidence"
 
 export type ViewMode = "card" | "table"
-export type EvidenceView = "evidence" | "alleged"
+export type EvidenceView = "all" | "evidence" | "alleged"
 
 export interface FilterState {
   company: string[]
@@ -19,7 +19,7 @@ export interface FilterState {
 }
 
 function parseEvidenceView(value: string | null): EvidenceView {
-  return value === "alleged" ? "alleged" : "evidence"
+  return value === "alleged" || value === "evidence" ? value : "all"
 }
 
 export function parseFiltersFromParams(params: URLSearchParams): FilterState {
@@ -43,7 +43,7 @@ function buildSearchParams(filters: FilterState): URLSearchParams {
   for (const t of filters.concern) params.append("concern", t)
   if (filters.sort !== "added") params.set("sort", filters.sort)
   if (filters.view !== "card") params.set("view", filters.view)
-  if (filters.evidence !== "evidence") params.set("evidence", filters.evidence)
+  if (filters.evidence !== "all") params.set("evidence", filters.evidence)
   return params
 }
 
@@ -157,6 +157,8 @@ export function matchesEvidenceView(
   profile: ProfileWithTags,
   evidence: EvidenceView
 ): boolean {
+  if (profile.status !== "published") return false
+  if (evidence === "all") return isHeadlineCounted(profile) || profile.motiveEvidence === "alleged"
   if (evidence === "alleged") return profile.motiveEvidence === "alleged"
   return isHeadlineCounted(profile)
 }
@@ -220,7 +222,7 @@ export function useProfileFilters() {
         company: [],
         year: [],
         concern: [],
-        q: "",
+        q: filters.q,
       })
     },
     [filters, setFilters]

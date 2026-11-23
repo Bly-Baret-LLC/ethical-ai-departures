@@ -1,10 +1,12 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import { ContactForm } from "./ContactForm"
 
 export const metadata: Metadata = {
-  title: "Contact · Ethical AI Departures",
+  title: "Contact",
   description:
     "Submit corrections, takedown requests, press inquiries, or general questions.",
+  ...socialMetadata('Contact', 'Submit corrections, takedown requests, press inquiries, or general questions.', "/contact"),
 }
 
 export default function ContactPage() {

@@ -1,12 +1,14 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 
 export const revalidate = 86400
 
 export const metadata: Metadata = {
-  title: "Editorial Standards · Ethical AI Departures",
+  title: "Editorial Standards",
   description:
     "Our verification methodology, sourcing standards, correction policy, and AI disclosure.",
+  ...socialMetadata("Editorial Standards", "Our verification methodology, sourcing standards, correction policy, and AI disclosure.", "/editorial-standards"),
 }
 
 export default function EditorialStandardsPage() {
@@ -41,9 +43,10 @@ export default function EditorialStandardsPage() {
           Inclusion and Evidence Categories
         </h2>
         <p className="mt-3 text-text-secondary leading-relaxed">
-          The primary tally and default directory include only evidence-linked
-          departures. Unresolved allegations and organizational events are
-          presented separately and are never added to that number.
+          The primary tally includes only evidence-linked departures. The directory
+          shows evidence-linked departures and unresolved allegations together,
+          with evidence labels and filters for each category. Unresolved allegations
+          and organizational events are never added to the primary tally.
         </p>
         <dl className="mt-4 space-y-4 text-text-secondary">
           <div>

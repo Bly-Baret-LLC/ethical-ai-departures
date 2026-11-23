@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getSignalCounts } from "@/lib/actions/signals"
@@ -6,9 +7,10 @@ import { SignalForm } from "./SignalForm"
 export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: "Anonymous Signal · Ethical AI Departures",
+  title: "Anonymous Signal",
   description:
     "Anonymously signal that you share safety concerns about AI development. Zero PII collected.",
+  ...socialMetadata('Anonymous Signal', 'Anonymously signal that you share safety concerns about AI development. Zero PII collected.', "/signal"),
 }
 
 export default async function SignalPage() {

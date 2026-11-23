@@ -45,25 +45,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-function RecordList({ profiles, linkLabel = "Read the record and sources →" }: { profiles: ProfileWithTags[]; linkLabel?: string }) {
+function RecordList({ profiles }: { profiles: ProfileWithTags[] }) {
   return (
-    <ul className="mt-5 space-y-4">
+    <ul className="mt-4 divide-y divide-border-light">
       {profiles.map((profile) => (
-        <li key={profile.slug} className="rounded-lg border border-border-light bg-surface-card p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <h3 className="font-serif text-xl font-semibold text-text-primary">
+        <li key={profile.slug} className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 py-4">
+          <div className="min-w-0">
+            <h3 className="font-serif text-lg font-semibold text-text-primary">
               <Link href={`/profiles/${profile.slug}`} className="underline decoration-border-light underline-offset-4 hover:text-accent-amber">
                 {profile.name}
               </Link>
             </h3>
-            <span className="rounded-full border border-border-light px-3 py-1 text-xs text-text-secondary">
-              {EVIDENCE_LABELS[profile.motiveEvidence]}
-            </span>
+            <p className="mt-1 text-sm text-text-secondary">{profile.company} · {EVIDENCE_LABELS[profile.motiveEvidence]}</p>
           </div>
-          <p className="mt-2 text-sm text-text-secondary">{profile.role} · {profile.company}</p>
-          {profile.statedReason && <p className="mt-3 leading-relaxed text-text-secondary">{profile.statedReason}</p>}
-          <Link href={`/profiles/${profile.slug}#sources`} className="mt-4 inline-block text-sm text-accent-amber underline underline-offset-2">
-            {linkLabel}
+          <Link href={`/profiles/${profile.slug}#sources`} className="shrink-0 text-xs text-text-secondary underline underline-offset-4 hover:text-text-primary">
+            Account &amp; sources →
           </Link>
         </li>
       ))}
@@ -76,7 +72,6 @@ export default async function ConcernPage({ params }: PageProps) {
   const concern = await getConcernBySlug(slug)
   if (!concern) notFound()
   const { guide, evidenceLinked, alleged } = concern
-  const { pageCopy } = guide
   const related = concernGuides.filter((item) => item.slug !== slug)
   const url = `${siteUrl}/concerns/${slug}`
 
@@ -87,55 +82,40 @@ export default async function ConcernPage({ params }: PageProps) {
         {" / "}<Link href="/concerns" className="hover:underline">Concerns</Link>
         {" / "}<span aria-current="page">{guide.name}</span>
       </nav>
-      <h1 className="mt-6 font-serif text-3xl font-semibold leading-tight text-text-primary sm:text-4xl">{guide.title}</h1>
-      <p className="mt-5 text-lg leading-relaxed text-text-secondary">{guide.introduction}</p>
-      <p id="introduction-sources" className="mt-3 text-sm leading-relaxed text-text-secondary">
-        {pageCopy.introductionSourceLabel}: {pageCopy.introductionSources.map((source, index) => (
-          <span key={source.href}>
-            {index > 0 && " · "}
-            <a href={source.href} className="text-accent-amber underline underline-offset-2">{source.label}</a>
-          </span>
-        ))}
+      <p className="mt-6 text-xs font-medium uppercase tracking-widest text-accent-red">Explore departures by concern</p>
+      <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight text-text-primary sm:text-4xl">{guide.title}</h1>
+      <p className="mt-4 text-lg leading-relaxed text-text-secondary">{guide.introduction}</p>
+      <Link href="/" className="mt-5 inline-block text-sm font-medium text-accent-amber underline underline-offset-4">
+        Explore the full tracker →
+      </Link>
+
+      <section id="profiles" aria-labelledby="evidence-heading" className="mt-8 scroll-mt-6 border-t border-border-light pt-6">
+        <h2 id="evidence-heading" className="font-serif text-xl font-semibold text-text-primary">
+          {evidenceLinked.length} departure{evidenceLinked.length === 1 ? "" : "s"} in this category
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+          Part of the full EAD tracker, not an additional total. People may appear in more than one category.
+        </p>
+        {evidenceLinked.length > 0 ? <RecordList profiles={evidenceLinked} /> : (
+          <p className="mt-4 text-sm text-text-secondary">No departures are currently listed in this category.</p>
+        )}
+      </section>
+
+      {alleged.length > 0 && (
+        <section id="allegations" aria-labelledby="allegations-heading" className="mt-8 border-t border-border-light pt-6">
+          <h2 id="allegations-heading" className="font-serif text-xl font-semibold text-text-primary">Unresolved allegations</h2>
+          <p className="mt-2 text-sm text-text-secondary">These claims remain disputed or unresolved and are excluded from the count above.</p>
+          <RecordList profiles={alleged} />
+        </section>
+      )}
+
+      <p className="mt-6 text-sm leading-relaxed text-text-secondary">
+        The count includes departures linked to this concern by the person’s own statements or independent reporting.{" "}
+        <Link href="/editorial-standards#evidence-categories" className="underline underline-offset-4">How we assess the evidence</Link>.
       </p>
-      <p className="mt-5 leading-relaxed text-text-secondary">{guide.explanation}</p>
-
-      <section id="profiles" aria-labelledby="evidence-heading" className="mt-10 scroll-mt-6 border-t border-border-light pt-8">
-        <h2 id="evidence-heading" className="font-serif text-2xl font-semibold text-text-primary">{pageCopy.evidenceHeading}</h2>
-        <p className="mt-3 leading-relaxed text-text-secondary">
-          {evidenceLinked.length} documented departure{evidenceLinked.length === 1 ? "" : "s"}. {pageCopy.evidenceSummary}
-        </p>
-        {evidenceLinked.length > 0 ? <RecordList profiles={evidenceLinked} linkLabel={pageCopy.recordLinkLabel} /> : (
-          <p className="mt-5 rounded-lg border border-border-light p-5 text-text-secondary">{pageCopy.emptyEvidence}</p>
-        )}
-      </section>
-
-      <section id="allegations" aria-labelledby="allegations-heading" className="mt-10 scroll-mt-6">
-        <h2 id="allegations-heading" className="font-serif text-2xl font-semibold text-text-primary">Unresolved allegations</h2>
-        <p className="mt-3 leading-relaxed text-text-secondary">
-          {pageCopy.allegationSummary}
-        </p>
-        {alleged.length > 0 ? <RecordList profiles={alleged} linkLabel={pageCopy.recordLinkLabel} /> : (
-          <p className="mt-3 text-sm text-text-secondary">{pageCopy.emptyAllegations}</p>
-        )}
-      </section>
-
-      <section className="mt-10 rounded-lg border border-border-light bg-surface-secondary p-6">
-        <h2 className="font-serif text-xl font-semibold text-text-primary">{guide.question}</h2>
-        <p className="mt-3 leading-relaxed text-text-secondary">{guide.answer}</p>
-        <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-          {pageCopy.methodNote}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-5 text-sm text-accent-amber">
-          <Link href="/about" className="underline underline-offset-2">{pageCopy.methodLinkLabel}</Link>
-          <Link href="/organizational-events" className="underline underline-offset-2">Organizational events</Link>
-        </div>
-      </section>
-
-      <nav aria-label="Related concerns" className="mt-10 border-t border-border-light pt-6">
-        <h2 className="font-serif text-xl font-semibold text-text-primary">{pageCopy.relatedHeading}</h2>
-        <ul className="mt-4 space-y-3">
-          {related.map((item) => <li key={item.slug}><Link href={`/concerns/${item.slug}`} className="text-accent-amber underline underline-offset-2">{item.title}</Link></li>)}
-        </ul>
+      <nav aria-label="Related concerns" className="mt-8 flex flex-wrap gap-x-5 gap-y-3 border-t border-border-light pt-5 text-sm">
+        {related.map((item) => <Link key={item.slug} href={`/concerns/${item.slug}`} className="text-accent-amber underline underline-offset-4">{item.name}</Link>)}
+        <Link href="/" className="text-accent-amber underline underline-offset-4">Full tracker →</Link>
       </nav>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",

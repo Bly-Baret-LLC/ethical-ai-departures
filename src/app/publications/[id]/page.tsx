@@ -1,3 +1,4 @@
+import { searchTitle } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = prediction.description ?? prediction.resolutionCriteria
 
   return {
-    title,
+    title: searchTitle(title),
     description,
     alternates: { canonical: url },
     openGraph: {
@@ -80,7 +81,7 @@ export default async function PredictionDetailPage({ params }: PageProps) {
     canVote
       ? getVoteCounts(id)
       : Promise.resolve({ agree: 0, disagree: 0, total: 0 }),
-    getPublicationsByPredictionId(id),
+    getPublicationsByPredictionId(id).catch(() => null),
   ])
 
   const isResolved =
@@ -206,7 +207,12 @@ export default async function PredictionDetailPage({ params }: PageProps) {
       )}
 
       {/* Related Publications */}
-      {publications.length > 0 && (
+      {publications === null && (
+        <p role="status" className="mt-8 text-sm text-text-secondary">
+          Related publications are temporarily unavailable. Please try again later.
+        </p>
+      )}
+      {publications !== null && publications.length > 0 && (
         <div className="mt-8">
           <h2 className="text-lg font-semibold text-text-primary">
             Related Publications

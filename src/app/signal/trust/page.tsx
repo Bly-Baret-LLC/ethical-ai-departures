@@ -1,8 +1,11 @@
+import { socialMetadata, searchTitle } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 
 export const metadata: Metadata = {
-  title: "Trust Documentation · Anonymous Signal · Ethical AI Departures",
+  title: searchTitle("Trust Documentation · Anonymous Signal"),
+  description: "How the anonymous signal feature handles submissions and protects privacy.",
+  ...socialMetadata("Trust Documentation \u00b7 Anonymous Signal", "How the anonymous signal feature handles submissions and protects privacy.", "/signal/trust"),
 }
 
 export default function TrustPage() {

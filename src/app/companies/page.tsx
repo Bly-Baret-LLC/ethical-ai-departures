@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getCompanies } from "@/lib/queries/companies"
@@ -7,14 +8,12 @@ export const revalidate = 300
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ethicalaidepartures.fyi").trim()
 
 export const metadata: Metadata = {
-  title: "Companies in the Ethical AI Departures Record",
+  title: "AI Company Departures",
   description: "Browse companies represented in evidence-linked and unresolved records about AI safety and ethics departures, plus separately documented organizational events.",
   alternates: {
     canonical: `${siteUrl}/companies`,
   },
-  openGraph: {
-    url: `${siteUrl}/companies`,
-  },
+  ...socialMetadata("AI Company Departures", "Browse companies represented in evidence-linked and unresolved records about AI safety and ethics departures, plus separately documented organizational events.", "/companies"),
 }
 
 export default async function CompaniesPage() {

@@ -20,7 +20,7 @@ export interface CompanyDetail {
   concernBreakdown: { name: string; slug: string; count: number }[]
 }
 
-function companySlug(name: string): string {
+export function companySlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
 }
 
