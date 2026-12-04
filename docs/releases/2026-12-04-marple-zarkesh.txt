@@ -1,0 +1,39 @@
+Approved release — Tim Marple and Shaya Zarkesh
+
+Owner approved publication on December 4 after local review, conditional on QA.
+Both direct, resigned, initials avatars. Tim: OpenAI, 2024 year precision;
+Google departure not included. Shaya: Anthropic, 2026 year precision with
+explicit approximate-date note. No inferred day/month. LinkedIn source dates
+left null rather than derived from relative labels. Shaya essay dated November
+26, updated December 1; included as substantive essay. Tim posts are sources,
+not publications. No unsupported forecasts or company-response claims added.
+
+Files prepared in the clean founder-release worktree. Main checkout has
+unrelated unfinished design/navigation work and was left unchanged. Its existing
+server at localhost:3701 uses the local database at 127.0.0.1:54721.
+Preview therefore includes that checkout's unfinished styling, not a release
+candidate for those unrelated changes.
+
+Local data: 61 -> 63 published; 55 -> 57 headline; 6 allegations unchanged.
+OpenAI: 27 -> 28 headline, 32 -> 33 total. Anthropic: 3 -> 4 headline/total.
+Google unchanged. Four sources, four tag relationships, one essay added.
+
+Verified automatic: profiles, sources, company membership, concern page,
+publications/profile writings, sitemap and year-only profile display, using
+local HTTP checks and browser profile inspection. Desktop/mobile Shaya layout
+and desktop Tim reviewed. Shared data remains source of hero/directory counts;
+SQL confirms deltas, no hardcoded counters edited.
+Export/date/query/schema regression tests: 50 passed. SQL local apply,
+assertions, rejected duplicate, rollback count restoration and reapply passed.
+Rollback archives the two profiles (preserving all evidence/interactions);
+rollback was tested inside a transaction then reverted before final apply.
+Not applicable: forecasts, their RSS, organizational events, historical
+corrections, featured record. No new predictions or events approved.
+Final release QA: 609 tests passed; production build passed against the local
+database. Lint has no errors and one existing TanStack compiler warning.
+Decisive primary sources reopened and verified before commit. Production
+baseline is 61 published / 55 headline / 6 allegations. Scoped production
+backup and transactional dry-run are required before applying this migration.
+This is a data-only release: current production readers support these records.
+No application redeployment or unrelated design changes are needed. Private
+operation receipts and live verification are retained outside Git.
