@@ -1,0 +1,44 @@
+Ramana Kumar — LOCAL PREVIEW ONLY
+
+Owner requested verification and addition December 9, 2026. No publication
+approval, production writes, commits or deployment in this batch.
+
+Public evidence: full Hankyoreh interview (September 30, 2026; interview
+September 24), read by direct HTTP after web-reader failure. Kumar's own
+answers explicitly connect burnout, limited safety-team authority and the
+difficulty of alignment to his 2023 departure. Direct category describes
+first-person testimony within an interview, not an independently proven claim
+about corporate conduct. No response to his specific account found in sources
+checked. The submitted message corroborates the account, but its sender has
+not been authenticated; no private message or sender details published.
+
+Right to Warn confirms signature and former DeepMind affiliation (June 4,
+2024), not resignation motive. arXiv 2210.01790 confirms authorship and the
+October 4, 2022 date of the relevant goal-misgeneralization preprint. No new
+forecast. Conservative role: AI Safety Researcher, not head of alignment.
+Year precision 2023; January 1 is a schema anchor, not a factual exact date.
+
+Isolated local app: main checkout server localhost:3701, configured for
+127.0.0.1:54721. Local Docker PostgreSQL container supabase_db_warning-collective.
+Prepared release files in clean founder-release worktree, preserving main
+checkout's unrelated design changes. Preview styling includes those changes.
+
+Baseline local: 63 published / 57 headline / 6 disputed; Google 21.
+After: 64 published / 58 headline / 6 disputed; Google 22 (all evidence-linked).
+Adds 3 sources, 2 concern relationships, 1 relevant preprint. No photo.
+
+Verified automatic by local HTTP: homepage record and 58 count, Google
+company membership, inadequate-oversight concern membership, publications,
+profile and sitemap. Browser rendered initials, year-only date, direct label,
+attributed copy, sources and publication. Production sitemap checked: absent.
+SQL apply, assertions, duplicate rejection and transactional archive rollback
+restoring original headline count passed. A subsequent local-only chronology
+copy refinement triggers the rollback's subsequent-edit protection locally;
+final migration contains the corrected copy for a fresh production apply.
+609 unit/regression tests passed, including shared date/export/query behavior.
+Full mobile/desktop viewport matrix, OG-image rendering and production build
+remain release-gate checks, not claimed as completed for this local preview.
+No app logic changed. SEO/exports use existing shared readers; no hardcoded
+counts edited. RSS/forecasts/events/corrections/featured-record: not applicable.
+
+Preview: http://localhost:3701/profiles/ramana-kumar?preview=1

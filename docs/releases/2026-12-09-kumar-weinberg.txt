@@ -1,0 +1,33 @@
+Approved publication: Ramana Kumar and Gavin Weinberg, December 9, 2026.
+This supersedes the local-only status in the Ramana preview note.
+
+Both voluntary resignations, direct evidence, initials avatars. Ramana's
+September 2026 interview establishes the link to his 2023 departure; year
+precision retained. Gavin's full statement (public reproduction plus owner
+supplied LinkedIn notice) establishes motive; WP Intelligence interview
+corroborates researcher identity and departure. September 2026 month precision.
+Exact internal Gavin title not established; conservative AI Researcher used.
+Direct X access limited. Internal R&D statistics and forecasts omitted.
+No specific employer response found in reviewed sources. No new predictions.
+Ramana gets one relevant preprint; Gavin's social notice remains a source,
+not a publication. No unrelated papers added.
+
+Expected production deltas: 63 to 65 published; 57 to 59 headline; 6 disputed
+unchanged. Google 21 to 22; Anthropic 4 to 5. Five sources, four tag links,
+one preprint. Both SQL assertion suites pass locally; duplicate and archival
+rollback guards checked. Ramana's existing local copy refinement correctly
+triggers its subsequent-edit rollback protection; fresh production row has
+the final copy. Affected editorial data backed up privately before release.
+
+609 tests passed. Build passed against isolated local database at
+127.0.0.1:54721 after supplying local environment (initial build lacked URL).
+Lint: no errors, one existing TanStack compiler warning. Desktop 1440px and
+mobile 390px profile checks passed; no overflow. Profiles, company membership,
+concern links, publications and sitemap use shared readers. Existing date/
+export tests pass. Local canonicals reflect preview environment; production
+canonicals must be verified after apply. No app code change or redeploy needed.
+
+Scoped data-only release from founder-release worktree. Main checkout's
+navigation/signup design changes excluded. Only these two migrations are
+applied, atomically with matching migration history and assertions; no bulk
+migration push. Private backup/dry-run/apply receipts remain outside Git.
