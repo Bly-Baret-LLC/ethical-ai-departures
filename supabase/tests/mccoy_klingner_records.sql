@@ -1,0 +1,7 @@
+DO $$ BEGIN
+ IF (SELECT count(*) FROM profiles WHERE id IN ('f0de1210-0001-4000-8000-000000000001','f0de1210-0001-4000-8000-000000000002') AND status='published' AND motive_evidence='direct' AND headline_counted AND departure_type='resigned' AND departure_date='2026-01-01' AND departure_date_precision='year' AND photo_url IS NULL) <> 2 THEN RAISE EXCEPTION 'Profile fields mismatch'; END IF;
+ IF NOT EXISTS (SELECT 1 FROM profiles WHERE slug='vie-mccoy' AND company='OpenAI') OR NOT EXISTS (SELECT 1 FROM profiles WHERE slug='jeff-klingner' AND company='Google') THEN RAISE EXCEPTION 'Employer mismatch'; END IF;
+ IF (SELECT count(*) FROM profile_sources WHERE profile_id IN ('f0de1210-0001-4000-8000-000000000001','f0de1210-0001-4000-8000-000000000002')) <> 6 THEN RAISE EXCEPTION 'Sources mismatch'; END IF;
+ IF (SELECT count(*) FROM profile_concern_tags WHERE profile_id IN ('f0de1210-0001-4000-8000-000000000001','f0de1210-0001-4000-8000-000000000002')) <> 4 THEN RAISE EXCEPTION 'Tags mismatch'; END IF;
+ IF NOT EXISTS (SELECT 1 FROM publications WHERE id='f0de1210-0003-4000-8000-000000000001' AND published_date IS NULL AND listed_in_publications AND publication_type='essay') OR NOT EXISTS (SELECT 1 FROM publications WHERE id='f0de1210-0003-4000-8000-000000000002' AND published_date='2026-12-01' AND published_date_precision='month' AND listed_in_publications AND publication_type='essay') THEN RAISE EXCEPTION 'Publication dates or fields mismatch'; END IF;
+END $$;

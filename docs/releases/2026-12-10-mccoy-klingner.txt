@@ -1,0 +1,64 @@
+Local preview only — Vie McCoy and Jeff Klingner
+
+PUBLICATION APPROVED December 10 after local review and confirmed Jeff date.
+This supersedes the local-only gate below. Only data files/notes are released;
+the optional contact-email form and other navigation work remain local.
+Rollback now fingerprints final profile content, including the confirmed date,
+and retains evidence/interactions via archival. Tested transactionally locally.
+
+UPDATE: Owner confirmed Klingner himself submitted December 1, 2026. Follow-up
+migration 20261210000002 sets day precision and attributes the date to his direct
+submission. This supersedes Jeff's uncertainty notes below; his essay remains
+month precision. Run initial assertions before the follow-up, then confirmed
+date assertions afterward. Initial archival rollback intentionally rejects the
+edited Jeff row; release rollback must account for this approved date update.
+
+Owner requested further verification of Vie and addition of Jeff on December
+10, 2026. No publication, commit, push or production database write authorized
+for this batch. Earlier approvals covered different records.
+
+Both direct/resigned, year precision 2026 and initials avatars. Vie's December
+4 public announcement is not an effective departure date. Jeff's essay is
+dated December 2026, not December 1; the submitted exact date is uncorroborated.
+Year-only departure storage anchors must not appear as January 1 publicly.
+
+Vie: original X endpoint failed; full public reproduction, surrounding posts,
+owner screenshots, linked personal site, conference role and reporting were
+read. Personal and conference pages retain stale present-tense OpenAI wording;
+the newer resignation statement supersedes that wording. Identity is linked
+through the personal site's X link. Direct classification concerns the stated
+motive, not independently established misconduct. Copy preserves enthusiasm
+for Coevolution alongside safety concerns and distinguishes loss of agency
+from an extinction forecast. No new forecasts. Relevant authored essay RSI
+vs. Human Enhancement is undated and remains undated in publications.
+
+Jeff: full Why I Left Google essay retrieved by HTTP after web-reader failure.
+Google Research corroborates translation authorship; essay supplies exact role.
+Weapons/incentives claims remain attributed. No public response to either
+specific departure found in reviewed sources. Unrelated translation papers
+not added. Why I Left Google is an essay with December 2026 month precision.
+
+Local database confirmed 127.0.0.1:54721 before writes; Docker container
+supabase_db_warning-collective. Clean founder-release worktree contains only
+batch SQL/tests/rollback/notes. Main checkout's unrelated design work preserved.
+Existing preview server http://localhost:3701 includes those unshipped styles.
+
+Local counts 65 -> 67 published, 59 -> 61 headline, 6 disputed unchanged.
+OpenAI total 33 -> 34; Google 22 -> 23. Six source rows (the mirror is explicitly
+labeled as reproduction, not independent corroboration), four tags, two essays.
+Atomic trial apply/assertions/archive rollback restored baseline count; full
+transaction rolled back before final local apply. Duplicate attempt rejected.
+
+609 tests and isolated local production build passed. Desktop/mobile profile
+checks at 1440/390px show no horizontal overflow. Homepage animation reaches 61.
+Profiles, company pages, writings and sitemap verified automatic. Concern tags
+without dedicated guides correctly link to homepage filters; invented concern
+guide URLs return 404 and are not used by the rendered profiles. Actual filter
+links find each candidate; downloaded JSON exports both dates as 2026/year.
+Local canonical host reflects preview configuration;
+production canonicals and OG rendering require release verification.
+RSS/forecasts/events/historical corrections/latest-feature: not applicable.
+
+Preview profiles:
+http://localhost:3701/profiles/vie-mccoy
+http://localhost:3701/profiles/jeff-klingner
