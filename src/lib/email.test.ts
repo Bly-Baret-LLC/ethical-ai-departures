@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 
 const { mockSend } = vi.hoisted(() => ({
   mockSend: vi.fn(),
@@ -26,14 +26,25 @@ const validSubmission: DepartureSubmission = {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks()
+  mockSend.mockReset()
+  mockSend.mockResolvedValue({ data: { id: "email-1" }, error: null })
   vi.stubEnv("RESEND_API_KEY", "re_test_key")
   vi.stubEnv("NOTIFICATION_EMAIL", "admin@example.com")
 })
 
+afterEach(() => vi.unstubAllEnvs())
+
 describe("sendDepartureNotification", () => {
+  it("includes the optional contact email and sets reply-to", async () => {
+    await sendDepartureNotification({ ...validSubmission, contactEmail: "tipster@example.com" })
+    expect(mockSend).toHaveBeenCalledWith(expect.objectContaining({
+      to: "admin@example.com",
+      replyTo: "tipster@example.com",
+      text: expect.stringContaining("Submitter email (for follow-up): tipster@example.com"),
+    }))
+  })
   it("sends email with correct fields", async () => {
-    mockSend.mockResolvedValue({ id: "email-1" })
+    mockSend.mockResolvedValue({ data: { id: "email-1" }, error: null })
 
     await sendDepartureNotification(validSubmission)
 
@@ -47,7 +58,7 @@ describe("sendDepartureNotification", () => {
   })
 
   it("includes all fields in plain text body", async () => {
-    mockSend.mockResolvedValue({ id: "email-1" })
+    mockSend.mockResolvedValue({ data: { id: "email-1" }, error: null })
 
     await sendDepartureNotification(validSubmission)
 
@@ -61,7 +72,7 @@ describe("sendDepartureNotification", () => {
   })
 
   it("omits optional fields when not provided", async () => {
-    mockSend.mockResolvedValue({ id: "email-1" })
+    mockSend.mockResolvedValue({ data: { id: "email-1" }, error: null })
     const minimal: DepartureSubmission = {
       name: "John Doe",
       company: "BigCo",
@@ -74,22 +85,44 @@ describe("sendDepartureNotification", () => {
     const call = mockSend.mock.calls[0][0]
     expect(call.text).not.toContain("Stated Reason:")
     expect(call.text).not.toContain("Source URL:")
+    expect(call.text).not.toContain("Submitter email")
+    expect(call).not.toHaveProperty("replyTo")
   })
 
-  it("skips sending when RESEND_API_KEY is not set", async () => {
+  it("fails when RESEND_API_KEY is not set", async () => {
     vi.stubEnv("RESEND_API_KEY", "")
 
-    await sendDepartureNotification(validSubmission)
+    await expect(sendDepartureNotification(validSubmission)).rejects.toThrow("not configured")
 
     expect(mockSend).not.toHaveBeenCalled()
   })
 
-  it("skips sending when NOTIFICATION_EMAIL is not set", async () => {
+  it("fails when NOTIFICATION_EMAIL is not set", async () => {
     vi.stubEnv("NOTIFICATION_EMAIL", "")
 
-    await sendDepartureNotification(validSubmission)
+    await expect(sendDepartureNotification(validSubmission)).rejects.toThrow("not configured")
 
     expect(mockSend).not.toHaveBeenCalled()
+  })
+
+  it("rejects a provider error returned without throwing", async () => {
+    mockSend.mockResolvedValue({ data: null, error: { message: "Rejected", name: "validation_error" } })
+    await expect(sendDepartureNotification(validSubmission)).rejects.toThrow("not accepted")
+    expect(mockSend).toHaveBeenCalledOnce()
+  })
+
+  it.each([undefined, { data: null, error: null }, { data: {}, error: null }])(
+    "rejects a response without an acceptance ID: %j", async (response) => {
+      mockSend.mockResolvedValue(response)
+      await expect(sendDepartureNotification(validSubmission)).rejects.toThrow("not accepted")
+      expect(mockSend).toHaveBeenCalledOnce()
+    }
+  )
+
+  it("propagates a transport failure without retrying", async () => {
+    mockSend.mockRejectedValue(new Error("Network unavailable"))
+    await expect(sendDepartureNotification(validSubmission)).rejects.toThrow("Network unavailable")
+    expect(mockSend).toHaveBeenCalledOnce()
   })
 })
 

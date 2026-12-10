@@ -178,6 +178,7 @@ describe("submitDeparture", () => {
       departureDate: "2025-06-15",
       statedReason: undefined,
       sourceUrl: "https://example.com/source",
+      contactEmail: undefined,
     })
   })
 
@@ -185,6 +186,24 @@ describe("submitDeparture", () => {
     const result = await submitDeparture(makeFormData({}))
     expect(result.success).toBe(false)
     expect(result.message).toBe("Please include any detail you have about the departure")
+    expect(sendDepartureNotification).not.toHaveBeenCalled()
+  })
+
+  it("accepts and trims an optional follow-up email", async () => {
+    const result = await submitDeparture(makeFormData({ name: "Jane", contactEmail: " tipster@example.com " }))
+    expect(result.success).toBe(true)
+    expect(sendDepartureNotification).toHaveBeenCalledWith(expect.objectContaining({ contactEmail: "tipster@example.com" }))
+  })
+
+  it("accepts blank email and rejects malformed email", async () => {
+    expect((await submitDeparture(makeFormData({ name: "Jane", contactEmail: "  " }))).success).toBe(true)
+    vi.mocked(sendDepartureNotification).mockClear()
+    expect((await submitDeparture(makeFormData({ name: "Jane", contactEmail: "not-an-email" }))).success).toBe(false)
+    expect(sendDepartureNotification).not.toHaveBeenCalled()
+  })
+
+  it("does not accept an email alone as a departure tip", async () => {
+    expect((await submitDeparture(makeFormData({ contactEmail: "tipster@example.com" }))).success).toBe(false)
     expect(sendDepartureNotification).not.toHaveBeenCalled()
   })
 

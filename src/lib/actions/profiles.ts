@@ -28,6 +28,10 @@ const departureTipSchema = z
     departureDate: z.string().trim().optional(),
     statedReason: z.string().trim().optional(),
     sourceUrl: optionalSourceUrlSchema,
+    contactEmail: z.preprocess(
+      (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
+      z.string().trim().max(254).email("Please enter a valid email address").optional()
+    ),
   })
   .refine(
     (tip) =>
@@ -123,6 +127,7 @@ export async function submitDeparture(formData: FormData): Promise<ProfileAction
     departureDate: formData.get("departureDate") || undefined,
     statedReason: formData.get("statedReason") || undefined,
     sourceUrl: formData.get("sourceUrl") || undefined,
+    contactEmail: formData.get("contactEmail") || undefined,
   })
 
   if (!parsed.success) {
@@ -137,6 +142,7 @@ export async function submitDeparture(formData: FormData): Promise<ProfileAction
       departureDate: parsed.data.departureDate ?? "Not provided",
       statedReason: parsed.data.statedReason,
       sourceUrl: parsed.data.sourceUrl,
+      contactEmail: parsed.data.contactEmail,
     })
 
     return { success: true, message: "Submission received — thank you." }

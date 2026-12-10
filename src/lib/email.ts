@@ -13,6 +13,7 @@ export interface DepartureSubmission {
   departureDate: string
   statedReason?: string
   sourceUrl?: string
+  contactEmail?: string
 }
 
 function formatPlainText(submission: DepartureSubmission): string {
@@ -29,6 +30,9 @@ function formatPlainText(submission: DepartureSubmission): string {
   }
   if (submission.sourceUrl) {
     lines.push(`Source URL: ${submission.sourceUrl}`)
+  }
+  if (submission.contactEmail) {
+    lines.push(``, `Submitter email (for follow-up): ${submission.contactEmail}`)
   }
   lines.push(``, `— Ethical AI Departures`)
   return lines.join("\n")
@@ -65,15 +69,21 @@ export async function sendContactNotification(contact: ContactMessage) {
 }
 
 export async function sendDepartureNotification(submission: DepartureSubmission) {
-  const to = process.env.NOTIFICATION_EMAIL
-  if (!to || !process.env.RESEND_API_KEY) return
+  const to = process.env.NOTIFICATION_EMAIL?.trim()
+  if (!to || !process.env.RESEND_API_KEY?.trim()) {
+    throw new Error("Departure notification delivery is not configured")
+  }
 
-  await resend.emails.send({
+  const response = await resend.emails.send({
     from: emailSender(),
     to,
     subject: `New departure submission: ${submission.name} (${submission.company})`,
+    ...(submission.contactEmail ? { replyTo: submission.contactEmail } : {}),
     text: formatPlainText(submission),
   })
+  if (response?.error || !response?.data?.id) {
+    throw new Error("Departure notification was not accepted by the email provider")
+  }
 }
 
 export interface SubscriptionConfirmation {

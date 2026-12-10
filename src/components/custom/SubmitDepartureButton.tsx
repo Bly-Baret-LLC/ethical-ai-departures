@@ -52,12 +52,17 @@ export function SubmitDepartureButton() {
 
   async function handleSubmit(formData: FormData) {
     setPending(true)
-    const res = await submitDeparture(formData)
-    setResult(res)
-    setPending(false)
-    if (res.success) {
-      formRef.current?.reset()
-      setTimeout(close, 2000)
+    try {
+      const res = await submitDeparture(formData)
+      setResult(res)
+      if (res.success) {
+        formRef.current?.reset()
+        setTimeout(close, 2000)
+      }
+    } catch {
+      setResult({ success: false, message: "Something went wrong. Please try again." })
+    } finally {
+      setPending(false)
     }
   }
 
@@ -100,7 +105,7 @@ export function SubmitDepartureButton() {
             role="dialog"
             aria-modal="true"
             aria-label="Submit a departure tip"
-            className="w-full max-w-lg rounded-lg border border-border-light bg-white p-6 shadow-xl"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-lg border border-border-light bg-white p-6 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-text-primary">
@@ -134,7 +139,14 @@ export function SubmitDepartureButton() {
               reason, or source. Incomplete tips are welcome.
             </p>
 
-            <form ref={formRef} action={handleSubmit} className="mt-4 space-y-4">
+            <form
+              ref={formRef}
+              onSubmit={(event) => {
+                event.preventDefault()
+                void handleSubmit(new FormData(event.currentTarget))
+              }}
+              className="mt-4 space-y-4"
+            >
               <div>
                 <label htmlFor="submit-name" className="block text-sm font-medium text-text-primary">
                   Name <span className="font-normal text-text-secondary">(optional)</span>
@@ -207,6 +219,24 @@ export function SubmitDepartureButton() {
                   placeholder="example.com/article or a social post"
                   className="mt-1 w-full rounded-md border border-border-light bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-accent-amber focus:outline-none focus:ring-1 focus:ring-accent-amber"
                 />
+              </div>
+
+              <div>
+                <label htmlFor="submit-email" className="block text-sm font-medium text-text-primary">
+                  Your email <span className="font-normal text-text-secondary">(optional)</span>
+                </label>
+                <input
+                  id="submit-email"
+                  name="contactEmail"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  aria-describedby="submit-email-help"
+                  className="mt-1 w-full rounded-md border border-border-light bg-bg-primary px-3 py-2 text-sm text-text-primary focus:border-accent-amber focus:outline-none focus:ring-1 focus:ring-accent-amber"
+                />
+                <p id="submit-email-help" className="mt-1 text-xs text-text-secondary">
+                  Only for follow-up about your tip. Not published or added to the newsletter.
+                </p>
               </div>
 
               {result && (
