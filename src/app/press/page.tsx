@@ -10,6 +10,26 @@ export const metadata: Metadata = {
   ...socialMetadata('Press & Media Kit — For Journalists Covering AI Safety', 'Press resources, citation guidelines, and media kit for journalists covering AI safety departures and researcher whistleblowers.', "/press"),
 }
 
+const complaints = [
+  {
+    title: "Joint state complaint against AI companies",
+    date: "2026-12-16",
+    filed: "December 16, 2026",
+    description: "Four states cite Ethical AI Departures in their joint complaint, noting that the directory listed 61 people at the time of filing (page 87, footnote 291).",
+    states: ["Kentucky", "New Hampshire", "New Mexico", "Rhode Island"],
+    jointUrl: "https://riag.ri.gov/media/9586/download#page=87",
+  },
+  {
+    title: "State complaints against OpenAI",
+    date: "2026-10-14",
+    filed: "October 14, 2026",
+    description: "Seven states cite Ethical AI Departures in separate complaints discussing OpenAI staff departures and safety concerns.",
+    pages: { Arizona: 51, Idaho: 64, Iowa: 43, Kansas: 40, Montana: 54, Nebraska: 55, "West Virginia": 59 },
+  },
+]
+
+const complaintLink = "underline decoration-border-light underline-offset-4 hover:text-text-primary hover:decoration-current"
+
 export default function PressPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
@@ -88,39 +108,36 @@ export default function PressPage() {
           <span aria-hidden="true" className="hidden shrink-0 group-open:inline">−</span>
         </summary>
         <ul className="space-y-5 pb-5 pt-2">
-          <li className="text-sm">
-            <p className="font-medium text-text-primary">State complaints against OpenAI</p>
-            <p className="mt-1 text-xs text-text-secondary">
-              Filed <time dateTime="2026-10-14">October 14, 2026</time>
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-              Seven states cite Ethical AI Departures in their complaints discussing
-              OpenAI staff departures and safety concerns.
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-              {[
-                ["Arizona", "Arizona", 51],
-                ["Idaho", "Idaho", 64],
-                ["Iowa", "Iowa", 43],
-                ["Kansas", "Kansas", 40],
-                ["Montana", "Montana", 54],
-                ["Nebraska", "Nebraska", 55],
-                ["West Virginia", "West-Virginia", 59],
-              ].map(([name, file, page], index) => (
-                <span key={name}>
-                  {index > 0 && " · "}
-                  <a
-                    href={`https://www.justsecurity.org/wp-content/uploads/2026/10/${file}.pdf#page=${page}`}
-                    className="underline decoration-border-light underline-offset-4 hover:text-text-primary hover:decoration-current"
-                    aria-label={`${name} complaint (PDF)`}
-                  >
-                    {name}
+          {complaints.map(({ title, date, filed, description, states, jointUrl, pages }) => (
+            <li key={date} className="text-sm">
+              <p className="font-medium text-text-primary">{title}</p>
+              <p className="mt-1 text-xs text-text-secondary">
+                Filed <time dateTime={date}>{filed}</time>
+              </p>
+              <p className="mt-2 leading-relaxed text-text-secondary">{description}</p>
+              <p className="mt-2 leading-relaxed text-text-secondary">
+                {states ? (
+                  <a href={jointUrl} className={complaintLink} aria-label={`Joint complaint: ${states.join(", ")} (PDF)`}>
+                    {states.map(name => name.replaceAll(" ", "\u00a0")).join(" · ")}
                   </a>
-                </span>
-              ))}
-              {" "}<span className="text-xs">(PDFs)</span>
-            </p>
-          </li>
+                ) : (
+                  Object.entries(pages).map(([name, page], index) => (
+                    <span key={name}>
+                      {index > 0 && " · "}
+                      <a
+                        href={`https://www.justsecurity.org/wp-content/uploads/2026/10/${name.replaceAll(" ", "-")}.pdf#page=${page}`}
+                        className={`whitespace-nowrap ${complaintLink}`}
+                        aria-label={`${name} complaint (PDF)`}
+                      >
+                        {name}
+                      </a>
+                    </span>
+                  ))
+                )}
+                {" "}<span className="text-xs">{states ? "(Joint PDF)" : "(PDFs)"}</span>
+              </p>
+            </li>
+          ))}
           <li className="text-sm">
             <p className="font-medium text-text-primary">
               <a href="https://thezvi.substack.com/p/the-safety-culture-at-the-labs-is" className="underline decoration-border-light underline-offset-4 hover:decoration-current">

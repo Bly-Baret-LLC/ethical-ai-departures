@@ -24,6 +24,13 @@ const severityColor: Record<string, string> = {
 
 const sitewideCorrections = [
   {
+    id: "2026-12-17-sharma-departure-date",
+    date: "2026-12-17",
+    severity: "minor",
+    description:
+      "Corrected Mrinank Sharma’s departure date from February 11 to February 9, 2026, the last day he gave in his resignation letter.",
+  },
+  {
     id: "2026-11-08-kim-date-and-company-response",
     date: "2026-11-08",
     severity: "minor",
