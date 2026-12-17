@@ -17,7 +17,7 @@ const complaints = [
     filed: "December 16, 2026",
     description: "Four states cite Ethical AI Departures in their joint complaint, noting that the directory listed 61 people at the time of filing (page 87, footnote 291).",
     states: ["Kentucky", "New Hampshire", "New Mexico", "Rhode Island"],
-    jointUrl: "https://riag.ri.gov/media/9586/download#page=87",
+    jointUrl: "https://nmdoj.gov/wp-content/uploads/1-Filed-Complaint-12.16.2026-1.pdf#page=87",
   },
   {
     title: "State complaints against OpenAI",
