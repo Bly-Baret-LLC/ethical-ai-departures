@@ -24,6 +24,20 @@ const severityColor: Record<string, string> = {
 
 const sitewideCorrections = [
   {
+    id: "2026-12-17-kokotajlo-equity",
+    date: "2026-12-17",
+    severity: "major",
+    description:
+      "We reported that Daniel Kokotajlo forfeited about $1.7 million in vested equity. He risked losing it by declining to sign a non-disparagement agreement but ultimately kept it. We corrected his profile and our summary of What 2026 Looks Like.",
+  },
+  {
+    id: "2026-12-17-korbak-dismissal",
+    date: "2026-12-17",
+    severity: "minor",
+    description:
+      "We previously said OpenAI cited Tomek Korbak’s contact with METR. Korbak said OpenAI did not identify the third party or channel. He understood the reference to mean his Signal exchanges with METR’s Ryan Greenblatt.",
+  },
+  {
     id: "2026-12-17-sharma-departure-date",
     date: "2026-12-17",
     severity: "minor",

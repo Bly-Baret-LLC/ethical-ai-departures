@@ -32,7 +32,9 @@ describe("CorrectionsPage", () => {
       screen.getByText(/completed a sitewide audit of Context only profiles/)
     ).toBeInTheDocument()
     expect(screen.getByText(/from 69 published person records to 39 evidence-linked departures/)).toBeInTheDocument()
-    expect(screen.getAllByText("Major")).toHaveLength(2)
+    expect(screen.getAllByText("Major")).toHaveLength(3)
+    expect(screen.getByText(/Daniel Kokotajlo.*ultimately kept it/)).toBeInTheDocument()
+    expect(screen.getByText(/Tomek Korbak.*did not identify/)).toBeInTheDocument()
     expect(screen.getByText(/Corrected the criteria attached to Geoffrey Hinton/)).toBeInTheDocument()
   })
 

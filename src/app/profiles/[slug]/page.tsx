@@ -237,7 +237,7 @@ export default async function ProfileDetailPage({
 
       {/* Editorial Context */}
       {profile.departureContext && (
-        <p className="mt-6 text-base leading-relaxed text-text-secondary">
+        <p className="mt-6 whitespace-pre-line text-base leading-relaxed text-text-secondary">
           {profile.departureContext}
         </p>
       )}

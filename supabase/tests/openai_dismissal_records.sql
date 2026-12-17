@@ -14,15 +14,27 @@ BEGIN
       OR person.departure_type <> 'fired' OR person.motive_evidence <> 'alleged'
       OR person.headline_counted OR person.claim_status <> 'contested'
       OR person.photo_url IS NOT NULL OR person.motive_quote IS NOT NULL
-      OR person.departure_date <> '2026-01-01' OR person.departure_date_precision <> 'year'
-      OR person.departure_date_note NOT LIKE '%exact departure dates are not confirmed%'
+      OR person.departure_date IS DISTINCT FROM DATE '2026-10-01'
+      OR person.departure_date_precision IS DISTINCT FROM 'day'
+      OR coalesce(person.departure_date_note, '') NOT LIKE '%September 30%October 1%'
+      OR NOT EXISTS (SELECT FROM profile_sources WHERE profile_id = person.id
+        AND url = CASE person.slug
+          WHEN 'jasmine-wang' THEN 'https://drive.google.com/file/d/1EgM0J8-Cn8YN3iwRtrm-LYB5aON9YLj1/view'
+          WHEN 'tomek-korbak' THEN 'https://drive.google.com/file/d/1SxVYmPhduJChIJxivgC97iT8WNhWiuOi/view'
+          ELSE 'https://drive.google.com/file/d/1Kz_GzqzYc5KudTj0g5sORfyjnxZKUAVD/view'
+        END AND source_type = 'first_party' AND published_date = '2026-12-16')
       OR person.departure_context NOT LIKE '%OpenAI denies retaliation.%'
       OR person.seo_description NOT LIKE '%disputes%' THEN
       RAISE EXCEPTION 'Classification, date, or attribution mismatch for %', person.slug;
     END IF;
     IF (SELECT count(*) FROM public.profile_sources WHERE profile_id = person.id) < 4
       OR (SELECT count(*) FROM public.profile_sources WHERE profile_id = person.id
-        AND source_type = 'first_party' AND platform = 'X') <> 1
+        AND source_type = 'first_party' AND platform = 'X'
+        AND url = CASE person.slug
+          WHEN 'jasmine-wang' THEN 'https://x.com/j_asminewang/status/2108263312291180680'
+          WHEN 'tomek-korbak' THEN 'https://x.com/tomekkorbak/status/2108266859397283953'
+          ELSE 'https://x.com/balesni/status/2108262814003687745'
+        END) <> 1
       OR (SELECT count(*) FROM public.profile_sources WHERE profile_id = person.id
         AND source_type = 'first_party' AND url = 'https://mikitabalesni.com/letter/letter.pdf') <> 1
       OR (SELECT count(*) FROM public.publications WHERE profile_id = person.id) <> 2

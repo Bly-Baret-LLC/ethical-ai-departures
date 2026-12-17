@@ -38,7 +38,15 @@ for (const [slug, name] of people) {
       await expect(page.getByText("Fired", { exact: true })).toBeVisible()
       await expect(page.getByText("Alleged retaliation", { exact: true })).toBeVisible()
       await expect(page.getByText("Claim status: contested")).toBeVisible()
-      await expect(page.getByText(/exact departure dates are not confirmed/)).toBeVisible()
+      await expect(page.getByText(/September 30, 2026.*October 1/)).toBeVisible()
+      if (slug === "jasmine-wang") {
+        await expect(page.getByText(/agent-swarms-are-safe/)).toBeVisible()
+        await expect(page.locator("#sources a", { hasText: "Sworn declaration of Jasmine Wang" })).toHaveAttribute(
+          "href", "https://drive.google.com/file/d/1EgM0J8-Cn8YN3iwRtrm-LYB5aON9YLj1/view"
+        )
+      } else {
+        await expect(page.getByText(slug === "tomek-korbak" ? /did not name/ : /request for permission/)).toBeVisible()
+      }
       await expect(page.getByText(/OpenAI denies retaliation/)).toBeVisible()
       // Later evidence reviews may add sources without changing classification.
       expect(await page.locator("#sources li").count()).toBeGreaterThanOrEqual(4)
@@ -57,14 +65,18 @@ for (const [slug, name] of people) {
   })
 }
 
-test("headline counts evidence-linked records and all three appear only in disputed directory", async ({ page }) => {
+test("headline excludes dismissals shown in all records and unresolved allegations", async ({ page }) => {
   await page.goto("/")
   const ticker = page.getByRole("region", { name: "Departure ticker" })
   const evidenceTab = page.getByRole("button", { name: /^Evidence-linked \(/ })
   const evidenceCount = (await evidenceTab.innerText()).match(/\((\d+)\)/)?.[1]
   expect(evidenceCount).toBeDefined()
   await expect(ticker.locator("[aria-live='polite']")).toHaveText(evidenceCount!)
-  await expect(ticker).toContainText("6 disputed cases listed separately.")
+  await expect(ticker).toContainText("6 disputed cases excluded from this count.")
+  for (const [slug] of people) {
+    await expect(page.locator(`a[href='/profiles/${slug}']`)).toBeVisible()
+  }
+  await evidenceTab.click()
   for (const [slug] of people) {
     await expect(page.locator(`a[href='/profiles/${slug}']`)).toHaveCount(0)
   }
@@ -77,16 +89,37 @@ test("headline counts evidence-linked records and all three appear only in dispu
 test("OpenAI company page separates the cases and shared writings link back to each author", async ({ page }) => {
   // Assert rendered content independently of remaining subresource requests.
   await page.goto("/companies/openai", { waitUntil: "domcontentloaded" })
-  const allegations = page.locator("section").filter({ has: page.getByRole("heading", { name: "Unresolved Allegations", exact: true }) })
-  const departures = page.locator("section").filter({ has: page.getByRole("heading", { name: "Evidence-Linked Departures", exact: true }) })
+  const allegations = page.locator("section").filter({ has: page.getByRole("heading", { name: "Disputed or unresolved claims", exact: true }) })
+  const departures = page.locator("section").filter({ has: page.getByRole("heading", { name: "Who left OpenAI", exact: true }) })
+  await expect(departures).toHaveCount(1)
   for (const [slug] of people) {
     await expect(allegations.locator(`a[href='/profiles/${slug}']`)).toHaveCount(1)
     await expect(departures.locator(`a[href='/profiles/${slug}']`)).toHaveCount(0)
   }
   await page.goto("/publications")
+  const sharedPaper = page.getByRole("listitem").filter({ has: page.locator(`a[href='${paper}']`) })
   for (const [slug] of people) {
-    await expect(page.locator(`a[href='/profiles/${slug}']`)).toHaveCount(2)
+    await expect(sharedPaper.locator(`a[href='/profiles/${slug}']`)).toHaveCount(1)
   }
+})
+
+test("declarations clarify Wu’s timeline and Kokotajlo’s equity", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/profiles/jeffrey-wu")
+    await expect(page.getByText(/employment at OpenAI ended in July 2024/)).toBeVisible()
+    await expect(page.getByText(/December 2024 and left in May 2026/)).toBeVisible()
+    await expect(page.getByText(/Sworn declaration of Jeffrey Kevin Wu/)).toBeVisible()
+    await page.goto("/profiles/daniel-kokotajlo")
+    await expect(page.getByText(/kept the equity/)).toBeVisible()
+    await expect(page.locator('#sources a[href*="80000hours.org"]')).toHaveCount(1)
+    await expect(page.getByText(/forfeiting significant equity/)).toHaveCount(0)
+    await expect(page.getByText(/In this 2021 essay/)).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  }
+  await page.goto("/corrections")
+  await expect(page.getByText(/We reported that Daniel Kokotajlo/)).toBeVisible()
+  await expect(page.getByText(/We previously said OpenAI cited Tomek/)).toBeVisible()
 })
 
 test("sitemap includes each new public preview record once", async ({ request }) => {
